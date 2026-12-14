@@ -1,0 +1,31 @@
+project:
+  type: website
+
+website:
+  site-url: https://nimble-training.github.io/nimble-isec-2027
+  sidebar:
+    style: docked
+    title: "NIMBLE 2027 ISEC Workshop"
+    tools:
+      - icon: github
+        href: https://github.com/nimble-training/nimble-isec-2027
+        aria-label: GitHub
+    contents:
+      - href: index.qmd
+        text: Home
+      - href: content/1_introduction_to_nimble/introduction_to_nimble.qmd
+        text: "Module 1: Intro"
+      - href: content/2_nimble_programming/nimble_programming.qmd
+        text: "Module 2: Introduction to programming and extending NIMBLE"
+      - href: content/3_ecological_models/ecological_models.qmd
+        text: "Module 3: Ecological models"
+      - href: content/4_scr/scr.qmd
+        text: "Module 4: Spatial capture-recapture"
+      - href: content/5_mcmc/mcmc.qmd
+        text: "Module 5: MCMC"
+      - href: content/5_quad/quad.qmd
+        text: "Module 6: Laplace and related approximations"
+      - href: content/7_nimble2/nimble2.qmd
+        text: "Module 7: Towards NIMBLE 2.0"
+        
+        

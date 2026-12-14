@@ -1,0 +1,150 @@
+---
+title: "NIMBLE 2027 ISEC Workshop Overview"
+author: "NIMBLE Development Team"
+date: "January 2027"
+format:
+  html:
+    toc: true
+    toc-location: right
+---
+
+# (Tentative) Schedule
+
+Time: 9 am - 5 pm 
+
+
+1. (9:00 am - 9:45 am) Introduction to NIMBLE: Basic concepts and workflows
+2. (9:55 am - 10:55 am) Programming in and extending NIMBLE
+3. (11:05 am - 12:30 pm) Ecological models (including nimbleEcology and nimbleSCR)
+4. (12:30 pm - 1:30 pm) Lunch 
+5. (1:30 pm - 3:00 pm) Improving MCMC (including nimbleHMC)
+6. (3:10 pm - 4:05 pm) Laplace and nested approximation (including nimbleQuad)
+7. (4:15 pm - 5:00 pm) NIMBLE version 2 and writing packages with NIMBLE
+
+
+# Workshop preparation
+
+To prepare for the workshop:
+
+ - Install NIMBLE (see below)
+ - Install additional packages (see below)
+ - Download these materials (and check back before the workshop on Monday for updates)
+ - For the small number of you who are not already familiar with writing models in WinBUGS, JAGS, or NIMBLE, you may want to look through the [first module (Introduction to NIMBLE)](./content/1_introduction_to_nimble/introduction_to_nimble.html) or [Section 5.2 of our user manual](https://r-nimble.org/manual/cha-writing-models.html#writing-models) in advance.
+
+
+
+## Installing NIMBLE
+
+NIMBLE is an R package on CRAN, so in general it will be straightforward to install as with any R package, but you do need a compiler and related tools on your system.  
+
+In summary, here are the steps.
+
+1. Install compiler tools on your system. [https://r-nimble.org/download](https://r-nimble.org/download) has more details on how to install *Rtools* on Windows and how to install the command line tools of *Xcode* on a Mac. Note that if you have packages requiring a compiler (e.g., *Rcpp*) on your computer, you should already have the compiler tools installed.
+
+2. Install the *nimble* package from CRAN in the usual fashion for an R package. More details (including troubleshooting tips) can also be found in Section 4 of the [NIMBLE manual](https://r-nimble.org/html_manual/cha-installing-nimble.html).
+
+3) To test that things are working please run the following code in R:
+
+```{r}
+#| eval: false
+library(nimble)
+code <- nimbleCode({
+  y ~ dnorm(0,1)
+})
+model <- nimbleModel(code)
+cModel <- compileNimble(model)
+```
+
+
+If that runs without error, you're all set. If not, please see the troubleshooting tips and email Chris  directly if you can't get things going.  
+
+In general we encourage you to update to the most recent version of NIMBLE (>=1.4.0).
+
+
+## Installing additional packages
+
+Some of the packages we will use (beyond those automatically installed with `nimble`) can be installed as follows:
+
+```{r}
+#| eval: false
+install.packages(c("compareMCMCs", "mcmcplots", "coda", "lme4", "mvtnorm",
+"nimbleHMC", "nimbleQuad", "nimbleEcology", "nimbleEcology", "nimbleSCR", "nimbleMacros"))
+```
+
+
+
+# Help with NIMBLE
+
+- [Our user manual](https://r-nimble.org/html_manual/cha-welcome-nimble.html)
+- [NIMBLE cheatsheet](https://r-nimble.org/NimbleCheatSheet.pdf)
+- [guide to converting from JAGS or WinBUGS to NIMBLE](https://r-nimble.org/blog/quick-guide-for-converting-from-jags-or-bugs-to-nimble.html)
+
+# A few administrative things
+
+## Where to find stuff
+
+This GitHub site ([https://github.com/nimble-training/nimble-isec-2027](https://github.com/nimble-training/nimble-isec-2027)) is the main repository for materials for the modules; you can also get the individual files from GitHub.
+
+### Direct download
+
+If you're not familiar with Git, you can get these materials by simply going to [https://github.com/nimble-training/nimble-isec-2027](https://github.com/nimble-training/nimble-isec-2027) and click on the 'Download ZIP' button in the right side of the window or simply click [here](https://github.com/nimble-training/nimble-isec-2027/archive/refs/heads/main.zip). 
+
+### Using Git within RStudio
+
+Within RStudio go to `File->New Project->Version Control->Git` and enter:
+
+- "Repository URL": https://github.com/nimble-training/nimble-isec-2027
+- "Project Directory Name": nimble-isec-2027 (or something else of your choosing)
+- "Directory": ~/Desktop (or somewhere of your choosing)
+
+Then to update from the repository to get any changes we've made, you can select (from within RStudio):
+Tools->Version Control->Pull Branches
+
+or from the Environment/History/Git window, click on the Git tab and then on the blue down arrow.
+
+Be warned that you probably do not want to make your own notes or changes to the files we are providing. Because if you do, and you then do a "Git Pull" to update the materials, you'll have to deal with the conflict between your local version and our version. You probably will want to make a personal copy of such files in another directory or by making copies of files with new names.
+
+## Asking questions and making comments
+
+Please ask questions and make comments as we go through the material.
+
+# Suggestions on how to get the most out of the workshop
+
+We encourage you to:
+
+- try out the code as we walk through it
+-  keep your eyes open! -- We'll illustrate a lot of syntax and concepts by example
+- try to guess what the syntax means in cases we haven't yet seen that syntax
+- play with it and try variations and try to break it and see what happens
+- ask questions!
+
+
+# RStudio and R Markdown
+
+We'll present most of the material from within RStudio, using Quarto/R Markdown documents with embedded R code.  This allows us to both run the R/NIMBLE code directly as well as compile on-the-fly to an HTML file that can be used for presentation. 
+
+Note: The files named *foo_slides.html* have individual slides, while the files named *foo.html* have the same content but all on one page.
+
+Warning: in some cases the processing of the R code in the Quarto/R Markdown may cause a few error messages that do not occur if you just run the code directly in R or RStudio. 
+
+# NIMBLE 2.0
+
+We are (very) hard at work on a complete overhaul of the internals of NIMBLE. This will achieve the following:
+
+- streamlined representation of model nodes (think `y[1:1000]` not `y[1]`,`y[2]`,`y[3]`...) for:
+  - faster model and algorithm building and computation
+  - greatly reduced memory use for large models
+- ability to save and reload models and algorithms for later use
+- sparse matrix functionality
+- built-in threaded (CPU) parallelization
+- easier/standardized ways to build packages that use nimble
+- various internal changes that will hopefully improve the general user experience and some computational efficiencies
+
+Timeline: We'll discuss!
+
+# The Legal Stuff
+
+- This material was created by the NIMBLE development team and is licensed under a Creative Commons Attribution 3.0 Unported License. You are free to use, modify, and redistribute any of this material with attribution.
+
+- NIMBLE is/has been supported by NSF grants DBI-1147230, ACI-1550488, and DMS-1622444, with additional support provided by postdoctoral funding for D. Turek from the Berkeley Institute for Data Science and Google Summer of Code fellowships for N. Michaud (2015) and C. Lewis-Beck (2017).
+
