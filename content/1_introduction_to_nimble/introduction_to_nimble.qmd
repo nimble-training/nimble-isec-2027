@@ -1,8 +1,8 @@
 ---
 title: "Introduction to NIMBLE"
-subtitle: "NIMBLE Alaska ASA 2026 Workshop"
+subtitle: "NIMBLE 2027 ISEC Workshop"
 author: "NIMBLE Development Team"
-date: "June 2026"
+date: "January 2027"
 format:
   html:
     theme: cosmo

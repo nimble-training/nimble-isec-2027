@@ -5,6 +5,9 @@ website:
   site-url: https://nimble-training.github.io/nimble-isec-2027
   sidebar:
     style: docked
+    logo: "nimble-logo-oval-small-clean.png"
+    logo-href: "index.qmd"
+    logo-alt: "NIMBLE logo"
     title: "NIMBLE 2027 ISEC Workshop"
     tools:
       - icon: github
