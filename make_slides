@@ -1,4 +1,4 @@
-#! /usr/bin/Rscript
+#! /usr/bin/env Rscript
 # usage:
 # cd content/1_introduction_to_nimble; ../../make_slides introduction_to_nimble.Rmd
 # etc.
