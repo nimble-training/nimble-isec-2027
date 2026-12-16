@@ -8,8 +8,7 @@ library(rmarkdown)
 source <- commandArgs(trailingOnly = TRUE)
 
 if (file.exists(source)){
-    render(source, 'slidy_presentation', gsub(".qmd", "_slides.html", source)) 
-    # render(source, 'html_document', gsub('.Rmd','_alt.html',source))
+    render(source, 'slidy_presentation', gsub("\\.[qrR]md$", "_slides.html", source))
 } else {
     cat("Error: ", source, " does not exist.\n")
 }
