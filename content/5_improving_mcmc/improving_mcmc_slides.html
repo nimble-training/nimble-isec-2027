@@ -511,17 +511,14 @@ NIMBLE Development Team
   </p>
   <p class="date">January 2027</p>
 </div>
-<div class="slide section level1">
-
+<div id="many-mcmc-sampling-strategies" class="slide section level1">
+<h1>Many MCMC sampling strategies</h1>
 <style>
 slides > slide {
   overflow-x: auto !important;
   overflow-y: auto !important;
 }
 </style>
-</div>
-<div id="many-mcmc-sampling-strategies" class="slide section level1">
-<h1>Many MCMC sampling strategies</h1>
 <ul>
 <li>There are many different methods (“samplers”) for MCMC sampling
 <ul>
@@ -530,7 +527,7 @@ slides > slide {
 <li>conjugate (Gibbs) sampling</li>
 <li>cross-level sampling</li>
 <li>block sampling (random walk; automated factor slice sampler; Barker sampler)</li>
-<li>See <code>help(samplers)</code></li>
+<li><code>&gt; help(samplers)</code></li>
 </ul></li>
 <li>NIMBLE is somewhat unique, allowing users to pick-and-choose their own MCMC sampling strategy.</li>
 <li>Different sampling algorithms vary in terms of computational requirements, and mixing / convergence.</li>
@@ -544,8 +541,8 @@ slides > slide {
 <ul>
 <li>Originally called <em>Hybird</em> Monte Carlo sampling <a href="https://www.sciencedirect.com/science/article/abs/pii/037026938791197X" target="_blank" style="color: blue">(Duane, et al, 1987)</a></li>
 </ul></li>
-<li><p>Requires gradients of model density calculations (directional derivatives in parameter space).</p></li>
-<li><p>Applicable to continuous-valued parameters only</p></li>
+<li><p>Requires gradients of model density calculations (directional derivatives in parameter space)</p></li>
+<li><p>Applicable to (sets of) continuous-valued parameters only</p></li>
 <li><p>Has the potential to generate large transitions in parameter space (at high computational cost)</p>
 <ul>
 <li>The resulting MCMC samples can have low autocorrelation<br />
@@ -558,13 +555,14 @@ slides > slide {
 </div>
 <div id="mcmc-efficiency-mixing-and-computation-time-are-both-important" class="slide section level1">
 <h1>MCMC efficiency: mixing and computation time are both important</h1>
-<p>Mixing refers to how well the MCMC explores the posterior (“target distribution”).</p>
-<p>Computation time refers to the time taken by the MCMC.</p>
-<p>Efficiency = Effective sample size / computation time.</p>
-<p>Pace = 1/Efficiency</p>
-<p><strong>Do not get excited about an MCMC just because it runs quickly.</strong></p>
-<p>Sometimes fancy samplers are too slow to be worthwhile.</p>
-<p>We usually ignore setup time because it is less interesting. We usually don’t thin because it confuses comparisons.</p>
+<p>Mixing refers to how well the MCMC explores the posterior (the “target distribution”)</p>
+<p>Computation time refers to the time taken by the MCMC</p>
+<p>Efficiency = Effective sample size / computation time</p>
+<p>Pace = <span class="math inline">\(1\)</span>/Efficiency</p>
+<p> </p>
+<p><strong>Do not get excited about an MCMC just because it runs quickly</strong></p>
+<p>Sometimes fancy samplers are too slow to be worthwhile</p>
+<p>We usually ignore setup time because it is less interesting. Instead focus on MCMC (sampling) runtime</p>
 </div>
 <div id="no-u-turn-nuts-hmc-sampling" class="slide section level1">
 <h1>No-U-Turn (NUTS) HMC Sampling</h1>
@@ -578,8 +576,8 @@ slides > slide {
 <li><p>No-U-Turn variety of HMC relieves this burden</p>
 <ul>
 <li>HMC-NUTS, or just NUTS sampling</li>
-<li><a href="https://www.jmlr.org/papers/volume15/hoffman14a/hoffman14a.pdf" target="_blank" style="color: blue">Hoffman and Gelman, 2014</a>)</li>
-<li>Self-tunes these parameters</li>
+<li><a href="https://www.jmlr.org/papers/volume15/hoffman14a/hoffman14a.pdf" target="_blank" style="color: blue">Hoffman and Gelman (2014)</a></li>
+<li>HMC-NUTS self-tunes these parameters</li>
 <li>No manual tuning required</li>
 <li>Greatly improves the applicability and ease-of-use of HMC sampling</li>
 </ul></li>
@@ -594,7 +592,7 @@ slides > slide {
 <ul>
 <li>Implementation in the NIMBLE programming langauge
 <ul>
-<li>HMC-NUTS sampling is available for NIMBLE, using the <code>nimbleHMC</code> package</li>
+<li>HMC-NUTS sampling is available for NIMBLE, using the <a href="https://cran.r-project.org/web/packages/nimbleHMC/index.html" target="_blank" style="color: blue"><code>nimbleHMC</code></a> package</li>
 </ul></li>
 </ul>
 </div>
@@ -603,7 +601,7 @@ slides > slide {
 <p>The <code>nimbleHMC</code> package has two main components:</p>
 <p> </p>
 <h3 id="hmc-samplers">1. HMC Samplers</h3>
-<p>Provides two distinct HMC samplers, for use in NIMBLE’s HMC engine</p>
+<p>Provides two distinct HMC samplers, for use in NIMBLE’s MCMC engine</p>
 <p> </p>
 <ul>
 <li><strong><code>NUTS</code></strong> sampler, implements HMC-NUTS sampling algorithm, identical to that provided in Stan (version 2.32.2).
@@ -615,7 +613,7 @@ slides > slide {
 <ul>
 <li><strong><code>NUTS_classic</code></strong> sampler, implements the original NUTS sampling algorithm
 <ul>
-<li>Described in <a href="https://www.jmlr.org/papers/volume15/hoffman14a/hoffman14a.pdf" target="_blank" style="color: blue">Hoffman and Gelman, 2014</a></li>
+<li>Described in <a href="https://www.jmlr.org/papers/volume15/hoffman14a/hoffman14a.pdf" target="_blank" style="color: blue">Hoffman and Gelman (2014)</a></li>
 <li>Provided for baseline performance and comparisons</li>
 </ul></li>
 </ul>
@@ -629,7 +627,7 @@ slides > slide {
 </ul>
 <p> </p>
 <h3 id="convenience-functions">2. Convenience Functions</h3>
-<p><code>nimbleHMC</code> also provides a variety of convenience functions, for adding HMC samplings, and building MCMCs which include HMC samplers:</p>
+<p><code>nimbleHMC</code> also provides a variety of convenience functions, for adding HMC samplers, and building MCMCs which include HMC samplers:</p>
 <ul>
 <li><strong><code>addHMC</code></strong>: adds an HMC sampler to an existing MCMC configuration object</li>
 <li><strong><code>configureHMC</code></strong>: creates an MCMC configuration object, with HMC applied to all continuous-valued dimensions</li>
@@ -650,7 +648,7 @@ slides > slide {
 <div id="what-we-will-do" class="slide section level1">
 <h1>What we will do</h1>
 <ol style="list-style-type: decimal">
-<li>Set up the AHM simulated occupancy example again.</li>
+<li>Revisit the AHM simulated occupancy example.</li>
 <li>Learn how to customize the MCMC (sampler) configuration</li>
 <li>Learn how to use <code>compareMCMCs</code> to track timing and effective sample sizes (ESS).</li>
 <li>Write a marginalized version of the occupancy example.</li>
@@ -665,16 +663,19 @@ slides > slide {
 <div id="back-to-occupancy-example" class="slide section level1">
 <h1>Back to occupancy example</h1>
 <ul>
-<li>AHM = <a href="https://www.mbr-pwrc.usgs.gov/pubanalysis/keryroylebook/">Applied Hierarchical Modeling in Ecology, Vol. I</a> by Marc Kéry and J. Andrew Royle. 2015. Elsevier.</li>
-<li>Most AHM examples have been converted to NIMBLE: <a href="https://github.com/nimble-dev/AHMnimble">https://github.com/nimble-dev/AHMnimble</a></li>
+<li>AHM = <a href="https://www.mbr-pwrc.usgs.gov/pubanalysis/keryroylebook/" target="_blank" style="color: blue">Applied Hierarchical Modeling in Ecology, Vol. I</a> by Marc Kéry and J. Andrew Royle, 2015, Elsevier.</li>
+<li>Most AHM examples have been converted to NIMBLE: <a href="https://github.com/nimble-dev/AHMnimble" target="_blank" style="color: blue">https://github.com/nimble-dev/AHMnimble</a></li>
 <li>Thanks to Marc Kéry, Andy Royle, and Mike Meredith for permission to post modified versions of their code on GitHub.</li>
-<li>Occupancy example from section 10.4:
+</ul>
+<p> </p>
 <ul>
-<li><p>Simulated data</p></li>
-<li><p><code>M</code> sites.</p></li>
-<li><p>Each site is visited <code>J</code> times.</p></li>
-<li><p><code>y[i, j]</code> is detection (<code>1</code>) or non-detection(<code>0</code>) for visit <code>j</code> to site <code>i</code>.</p></li>
-<li><p>Explanatory variables:</p>
+<li>Occupancy example from AHM section 10.4:
+<ul>
+<li>Simulated data</li>
+<li><code>M</code> sites</li>
+<li>Each site is visited <code>J</code> times</li>
+<li><code>y[i, j]</code> is detection (<code>1</code>) or non-detection(<code>0</code>) for visit <code>j</code> to site <code>i</code></li>
+<li>Covariates:
 <ul>
 <li><code>vegHt</code> = Vegetation height: logistic effect on occupancy probability</li>
 <li><code>wind</code> = Wind speed: logistic effect on detection probability</li>
@@ -687,84 +688,96 @@ slides > slide {
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb1-1" title="1"><span class="kw">library</span>(nimble)</a>
 <a class="sourceLine" id="cb1-2" title="2"></a>
 <a class="sourceLine" id="cb1-3" title="3">Section10p4_code &lt;-<span class="st"> </span><span class="kw">nimbleCode</span>({</a>
-<a class="sourceLine" id="cb1-4" title="4">  <span class="co"># Priors</span></a>
-<a class="sourceLine" id="cb1-5" title="5">  mean.p <span class="op">~</span><span class="st"> </span><span class="kw">dunif</span>(<span class="dv">0</span>, <span class="dv">1</span>)         <span class="co"># Detection intercept on prob. scale</span></a>
-<a class="sourceLine" id="cb1-6" title="6">  alpha0 &lt;-<span class="st"> </span><span class="kw">logit</span>(mean.p)      <span class="co"># Detection intercept</span></a>
-<a class="sourceLine" id="cb1-7" title="7">  alpha1 <span class="op">~</span><span class="st"> </span><span class="kw">dunif</span>(<span class="op">-</span><span class="dv">20</span>, <span class="dv">20</span>)      <span class="co"># Detection slope on wind</span></a>
-<a class="sourceLine" id="cb1-8" title="8">  mean.psi <span class="op">~</span><span class="st"> </span><span class="kw">dunif</span>(<span class="dv">0</span>, <span class="dv">1</span>)       <span class="co"># Occupancy intercept on prob. scale</span></a>
-<a class="sourceLine" id="cb1-9" title="9">  beta0 &lt;-<span class="st"> </span><span class="kw">logit</span>(mean.psi)     <span class="co"># Occupancy intercept</span></a>
-<a class="sourceLine" id="cb1-10" title="10">  beta1 <span class="op">~</span><span class="st"> </span><span class="kw">dunif</span>(<span class="op">-</span><span class="dv">20</span>, <span class="dv">20</span>)       <span class="co"># Occupancy slope on vegHt</span></a>
-<a class="sourceLine" id="cb1-11" title="11">  </a>
-<a class="sourceLine" id="cb1-12" title="12">  <span class="co"># Likelihood</span></a>
-<a class="sourceLine" id="cb1-13" title="13">  <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="op">:</span>M) {</a>
-<a class="sourceLine" id="cb1-14" title="14">    <span class="co"># True state model for the partially observed true state</span></a>
-<a class="sourceLine" id="cb1-15" title="15">    z[i] <span class="op">~</span><span class="st"> </span><span class="kw">dbern</span>(psi[i])      <span class="co"># True occupancy z at site i</span></a>
-<a class="sourceLine" id="cb1-16" title="16">    <span class="kw">logit</span>(psi[i]) &lt;-<span class="st"> </span>beta0 <span class="op">+</span><span class="st"> </span>beta1 <span class="op">*</span><span class="st"> </span>vegHt[i]</a>
-<a class="sourceLine" id="cb1-17" title="17">    <span class="cf">for</span> (j <span class="cf">in</span> <span class="dv">1</span><span class="op">:</span>J) {</a>
-<a class="sourceLine" id="cb1-18" title="18">      <span class="co"># Observation model for the actual observations</span></a>
-<a class="sourceLine" id="cb1-19" title="19">      y[i,j] <span class="op">~</span><span class="st"> </span><span class="kw">dbern</span>(p.eff[i,j])    <span class="co"># Detection-nondetection at i and j</span></a>
-<a class="sourceLine" id="cb1-20" title="20">      p.eff[i,j] &lt;-<span class="st"> </span>z[i] <span class="op">*</span><span class="st"> </span>p[i,j]   <span class="co"># &#39;straw man&#39; for WinBUGS</span></a>
-<a class="sourceLine" id="cb1-21" title="21">      <span class="kw">logit</span>(p[i,j]) &lt;-<span class="st"> </span>alpha0 <span class="op">+</span><span class="st"> </span>alpha1 <span class="op">*</span><span class="st"> </span>wind[i,j]</a>
-<a class="sourceLine" id="cb1-22" title="22">    }</a>
-<a class="sourceLine" id="cb1-23" title="23">  }</a>
-<a class="sourceLine" id="cb1-24" title="24">  <span class="co"># Derived quantities are removed.</span></a>
-<a class="sourceLine" id="cb1-25" title="25">}</a>
-<a class="sourceLine" id="cb1-26" title="26">)</a>
+<a class="sourceLine" id="cb1-4" title="4">    <span class="co"># Priors</span></a>
+<a class="sourceLine" id="cb1-5" title="5">    mean.p <span class="op">~</span><span class="st"> </span><span class="kw">dunif</span>(<span class="dv">0</span>, <span class="dv">1</span>)  <span class="co"># Detection intercept on prob. scale</span></a>
+<a class="sourceLine" id="cb1-6" title="6">    alpha0 &lt;-<span class="st"> </span><span class="kw">logit</span>(mean.p)  <span class="co"># Detection intercept</span></a>
+<a class="sourceLine" id="cb1-7" title="7">    alpha1 <span class="op">~</span><span class="st"> </span><span class="kw">dunif</span>(<span class="op">-</span><span class="dv">20</span>, <span class="dv">20</span>)  <span class="co"># Detection slope on wind</span></a>
+<a class="sourceLine" id="cb1-8" title="8">    mean.psi <span class="op">~</span><span class="st"> </span><span class="kw">dunif</span>(<span class="dv">0</span>, <span class="dv">1</span>)  <span class="co"># Occupancy intercept on prob. scale</span></a>
+<a class="sourceLine" id="cb1-9" title="9">    beta0 &lt;-<span class="st"> </span><span class="kw">logit</span>(mean.psi)  <span class="co"># Occupancy intercept</span></a>
+<a class="sourceLine" id="cb1-10" title="10">    beta1 <span class="op">~</span><span class="st"> </span><span class="kw">dunif</span>(<span class="op">-</span><span class="dv">20</span>, <span class="dv">20</span>)  <span class="co"># Occupancy slope on vegHt</span></a>
+<a class="sourceLine" id="cb1-11" title="11"></a>
+<a class="sourceLine" id="cb1-12" title="12">    <span class="co"># Likelihood</span></a>
+<a class="sourceLine" id="cb1-13" title="13">    <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="op">:</span>M) {</a>
+<a class="sourceLine" id="cb1-14" title="14">        <span class="co"># True state model for the partially observed true</span></a>
+<a class="sourceLine" id="cb1-15" title="15">        <span class="co"># state</span></a>
+<a class="sourceLine" id="cb1-16" title="16">        z[i] <span class="op">~</span><span class="st"> </span><span class="kw">dbern</span>(psi[i])  <span class="co"># True occupancy z at site i</span></a>
+<a class="sourceLine" id="cb1-17" title="17">        <span class="kw">logit</span>(psi[i]) &lt;-<span class="st"> </span>beta0 <span class="op">+</span><span class="st"> </span>beta1 <span class="op">*</span><span class="st"> </span>vegHt[i]</a>
+<a class="sourceLine" id="cb1-18" title="18">        <span class="cf">for</span> (j <span class="cf">in</span> <span class="dv">1</span><span class="op">:</span>J) {</a>
+<a class="sourceLine" id="cb1-19" title="19">            <span class="co"># Observation model for the actual observations</span></a>
+<a class="sourceLine" id="cb1-20" title="20">            y[i, j] <span class="op">~</span><span class="st"> </span><span class="kw">dbern</span>(p.eff[i, j])  <span class="co"># Detection-nondetection at i and j</span></a>
+<a class="sourceLine" id="cb1-21" title="21">            p.eff[i, j] &lt;-<span class="st"> </span>z[i] <span class="op">*</span><span class="st"> </span>p[i, j]  <span class="co"># &#39;straw man&#39; for WinBUGS</span></a>
+<a class="sourceLine" id="cb1-22" title="22">            <span class="kw">logit</span>(p[i, j]) &lt;-<span class="st"> </span>alpha0 <span class="op">+</span><span class="st"> </span>alpha1 <span class="op">*</span><span class="st"> </span>wind[i, j]</a>
+<a class="sourceLine" id="cb1-23" title="23">        }</a>
+<a class="sourceLine" id="cb1-24" title="24">    }</a>
+<a class="sourceLine" id="cb1-25" title="25">    <span class="co"># Derived quantities are removed.</span></a>
+<a class="sourceLine" id="cb1-26" title="26">})</a>
 <a class="sourceLine" id="cb1-27" title="27"></a>
-<a class="sourceLine" id="cb1-28" title="28"><span class="cf">if</span>(<span class="op">!</span><span class="kw">exists</span>(<span class="st">&quot;DO_PLOT&quot;</span>))</a>
-<a class="sourceLine" id="cb1-29" title="29">  DO_PLOT &lt;-<span class="st"> </span><span class="ot">FALSE</span></a>
-<a class="sourceLine" id="cb1-30" title="30"><span class="co"># Choose sample sizes and prepare obs. data array y</span></a>
-<a class="sourceLine" id="cb1-31" title="31"><span class="kw">set.seed</span>(<span class="dv">1</span>)                   <span class="co"># So we all get same data set</span></a>
-<a class="sourceLine" id="cb1-32" title="32">M &lt;-<span class="st"> </span><span class="dv">100</span>                      <span class="co"># Number of sites</span></a>
-<a class="sourceLine" id="cb1-33" title="33">J &lt;-<span class="st"> </span><span class="dv">3</span>                        <span class="co"># Number of presence/absence measurements</span></a>
-<a class="sourceLine" id="cb1-34" title="34">y &lt;-<span class="st"> </span><span class="kw">matrix</span>(<span class="ot">NA</span>, <span class="dt">nrow =</span> M, <span class="dt">ncol =</span> J) <span class="co"># to contain the obs. data</span></a>
-<a class="sourceLine" id="cb1-35" title="35"></a>
-<a class="sourceLine" id="cb1-36" title="36"><span class="co"># Create a covariate called vegHt</span></a>
-<a class="sourceLine" id="cb1-37" title="37">vegHt &lt;-<span class="st"> </span><span class="kw">sort</span>(<span class="kw">runif</span>(M, <span class="dv">-1</span>, <span class="dv">1</span>)) <span class="co"># sort for graphical convenience</span></a>
-<a class="sourceLine" id="cb1-38" title="38"></a>
-<a class="sourceLine" id="cb1-39" title="39"><span class="co"># Choose parameter values for occupancy model and compute occupancy</span></a>
-<a class="sourceLine" id="cb1-40" title="40">beta0 &lt;-<span class="st"> </span><span class="dv">0</span>                    <span class="co"># Logit-scale intercept</span></a>
-<a class="sourceLine" id="cb1-41" title="41">beta1 &lt;-<span class="st"> </span><span class="dv">3</span>                    <span class="co"># Logit-scale slope for vegHt</span></a>
-<a class="sourceLine" id="cb1-42" title="42">psi &lt;-<span class="st"> </span><span class="kw">plogis</span>(beta0 <span class="op">+</span><span class="st"> </span>beta1 <span class="op">*</span><span class="st"> </span>vegHt) <span class="co"># Occupancy probability</span></a>
-<a class="sourceLine" id="cb1-43" title="43"><span class="co"># plot(vegHt, psi, ylim = c(0,1), type = &quot;l&quot;, lwd = 3) # Plot psi relationship</span></a>
-<a class="sourceLine" id="cb1-44" title="44"></a>
-<a class="sourceLine" id="cb1-45" title="45"><span class="co"># Now visit each site and observe presence/absence perfectly</span></a>
-<a class="sourceLine" id="cb1-46" title="46">z &lt;-<span class="st"> </span><span class="kw">rbinom</span>(M, <span class="dv">1</span>, psi)        <span class="co"># True presence/absence</span></a>
-<a class="sourceLine" id="cb1-47" title="47"></a>
-<a class="sourceLine" id="cb1-48" title="48"><span class="co"># Look at data so far</span></a>
-<a class="sourceLine" id="cb1-49" title="49"><span class="kw">table</span>(z)</a></code></pre></div>
+<a class="sourceLine" id="cb1-28" title="28"><span class="cf">if</span> (<span class="op">!</span><span class="kw">exists</span>(<span class="st">&quot;DO_PLOT&quot;</span>)) DO_PLOT &lt;-<span class="st"> </span><span class="ot">FALSE</span></a>
+<a class="sourceLine" id="cb1-29" title="29"><span class="co"># Choose sample sizes and prepare obs. data array y</span></a>
+<a class="sourceLine" id="cb1-30" title="30"><span class="kw">set.seed</span>(<span class="dv">1</span>)  <span class="co"># So we all get same data set</span></a>
+<a class="sourceLine" id="cb1-31" title="31">M &lt;-<span class="st"> </span><span class="dv">100</span>  <span class="co"># Number of sites</span></a>
+<a class="sourceLine" id="cb1-32" title="32">J &lt;-<span class="st"> </span><span class="dv">3</span>  <span class="co"># Number of presence/absence measurements</span></a>
+<a class="sourceLine" id="cb1-33" title="33">y &lt;-<span class="st"> </span><span class="kw">matrix</span>(<span class="ot">NA</span>, <span class="dt">nrow =</span> M, <span class="dt">ncol =</span> J)  <span class="co"># to contain the obs. data</span></a>
+<a class="sourceLine" id="cb1-34" title="34"></a>
+<a class="sourceLine" id="cb1-35" title="35"><span class="co"># Create a covariate called vegHt</span></a>
+<a class="sourceLine" id="cb1-36" title="36">vegHt &lt;-<span class="st"> </span><span class="kw">sort</span>(<span class="kw">runif</span>(M, <span class="dv">-1</span>, <span class="dv">1</span>))  <span class="co"># sort for graphical convenience</span></a>
+<a class="sourceLine" id="cb1-37" title="37"></a>
+<a class="sourceLine" id="cb1-38" title="38"><span class="co"># Choose parameter values for occupancy model and compute</span></a>
+<a class="sourceLine" id="cb1-39" title="39"><span class="co"># occupancy</span></a>
+<a class="sourceLine" id="cb1-40" title="40">beta0 &lt;-<span class="st"> </span><span class="dv">0</span>  <span class="co"># Logit-scale intercept</span></a>
+<a class="sourceLine" id="cb1-41" title="41">beta1 &lt;-<span class="st"> </span><span class="dv">3</span>  <span class="co"># Logit-scale slope for vegHt</span></a>
+<a class="sourceLine" id="cb1-42" title="42">psi &lt;-<span class="st"> </span><span class="kw">plogis</span>(beta0 <span class="op">+</span><span class="st"> </span>beta1 <span class="op">*</span><span class="st"> </span>vegHt)  <span class="co"># Occupancy probability</span></a>
+<a class="sourceLine" id="cb1-43" title="43"><span class="co"># plot(vegHt, psi, ylim = c(0,1), type = &#39;l&#39;, lwd = 3) #</span></a>
+<a class="sourceLine" id="cb1-44" title="44"><span class="co"># Plot psi relationship</span></a>
+<a class="sourceLine" id="cb1-45" title="45"></a>
+<a class="sourceLine" id="cb1-46" title="46"><span class="co"># Now visit each site and observe presence/absence</span></a>
+<a class="sourceLine" id="cb1-47" title="47"><span class="co"># perfectly</span></a>
+<a class="sourceLine" id="cb1-48" title="48">z &lt;-<span class="st"> </span><span class="kw">rbinom</span>(M, <span class="dv">1</span>, psi)  <span class="co"># True presence/absence</span></a>
+<a class="sourceLine" id="cb1-49" title="49"></a>
+<a class="sourceLine" id="cb1-50" title="50"><span class="co"># Look at data so far</span></a>
+<a class="sourceLine" id="cb1-51" title="51"><span class="kw">table</span>(z)</a></code></pre></div>
 <pre><code>## z
 ##  0  1 
 ## 49 51</code></pre>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb3-1" title="1"><span class="co"># Plot the true system state</span></a>
-<a class="sourceLine" id="cb3-2" title="2"><span class="cf">if</span>(DO_PLOT) {</a>
-<a class="sourceLine" id="cb3-3" title="3">  <span class="kw">par</span>(<span class="dt">mfrow =</span> <span class="kw">c</span>(<span class="dv">1</span>, <span class="dv">3</span>), <span class="dt">mar =</span> <span class="kw">c</span>(<span class="dv">5</span>,<span class="dv">5</span>,<span class="dv">2</span>,<span class="dv">2</span>), <span class="dt">cex.axis =</span> <span class="fl">1.5</span>, <span class="dt">cex.lab =</span> <span class="fl">1.5</span>)</a>
-<a class="sourceLine" id="cb3-4" title="4">  <span class="kw">plot</span>(vegHt, z, <span class="dt">xlab=</span><span class="st">&quot;Vegetation height&quot;</span>, <span class="dt">ylab=</span><span class="st">&quot;True presence/absence (z)&quot;</span>, <span class="dt">frame =</span> F, <span class="dt">cex =</span> <span class="fl">1.5</span>)</a>
-<a class="sourceLine" id="cb3-5" title="5">  <span class="kw">plot</span>(<span class="cf">function</span>(x) <span class="kw">plogis</span>(beta0 <span class="op">+</span><span class="st"> </span>beta1<span class="op">*</span>x), <span class="dv">-1</span>, <span class="dv">1</span>, <span class="dt">add=</span>T, <span class="dt">lwd=</span><span class="dv">3</span>, <span class="dt">col =</span> <span class="st">&quot;red&quot;</span>)</a>
-<a class="sourceLine" id="cb3-6" title="6">}</a>
-<a class="sourceLine" id="cb3-7" title="7"></a>
-<a class="sourceLine" id="cb3-8" title="8"><span class="co"># Create a covariate called wind</span></a>
-<a class="sourceLine" id="cb3-9" title="9">wind &lt;-<span class="st"> </span><span class="kw">array</span>(<span class="kw">runif</span>(M <span class="op">*</span><span class="st"> </span>J, <span class="dv">-1</span>, <span class="dv">1</span>), <span class="dt">dim =</span> <span class="kw">c</span>(M, J))</a>
+<a class="sourceLine" id="cb3-2" title="2"><span class="cf">if</span> (DO_PLOT) {</a>
+<a class="sourceLine" id="cb3-3" title="3">    <span class="kw">par</span>(<span class="dt">mfrow =</span> <span class="kw">c</span>(<span class="dv">1</span>, <span class="dv">3</span>), <span class="dt">mar =</span> <span class="kw">c</span>(<span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">2</span>, <span class="dv">2</span>), <span class="dt">cex.axis =</span> <span class="fl">1.5</span>,</a>
+<a class="sourceLine" id="cb3-4" title="4">        <span class="dt">cex.lab =</span> <span class="fl">1.5</span>)</a>
+<a class="sourceLine" id="cb3-5" title="5">    <span class="kw">plot</span>(vegHt, z, <span class="dt">xlab =</span> <span class="st">&quot;Vegetation height&quot;</span>, <span class="dt">ylab =</span> <span class="st">&quot;True presence/absence (z)&quot;</span>,</a>
+<a class="sourceLine" id="cb3-6" title="6">        <span class="dt">frame =</span> F, <span class="dt">cex =</span> <span class="fl">1.5</span>)</a>
+<a class="sourceLine" id="cb3-7" title="7">    <span class="kw">plot</span>(<span class="cf">function</span>(x) <span class="kw">plogis</span>(beta0 <span class="op">+</span><span class="st"> </span>beta1 <span class="op">*</span><span class="st"> </span>x), <span class="dv">-1</span>, <span class="dv">1</span>, <span class="dt">add =</span> T,</a>
+<a class="sourceLine" id="cb3-8" title="8">        <span class="dt">lwd =</span> <span class="dv">3</span>, <span class="dt">col =</span> <span class="st">&quot;red&quot;</span>)</a>
+<a class="sourceLine" id="cb3-9" title="9">}</a>
 <a class="sourceLine" id="cb3-10" title="10"></a>
-<a class="sourceLine" id="cb3-11" title="11"><span class="co"># Choose parameter values for measurement error model and compute detectability</span></a>
-<a class="sourceLine" id="cb3-12" title="12">alpha0 &lt;-<span class="st"> </span><span class="dv">-2</span>                        <span class="co"># Logit-scale intercept</span></a>
-<a class="sourceLine" id="cb3-13" title="13">alpha1 &lt;-<span class="st"> </span><span class="dv">-3</span>                        <span class="co"># Logit-scale slope for wind</span></a>
-<a class="sourceLine" id="cb3-14" title="14">p &lt;-<span class="st"> </span><span class="kw">plogis</span>(alpha0 <span class="op">+</span><span class="st"> </span>alpha1 <span class="op">*</span><span class="st"> </span>wind) <span class="co"># Detection probability</span></a>
-<a class="sourceLine" id="cb3-15" title="15"><span class="co"># plot(p ~ wind, ylim = c(0,1))     # Look at relationship</span></a>
-<a class="sourceLine" id="cb3-16" title="16"></a>
-<a class="sourceLine" id="cb3-17" title="17"><span class="co"># Take J = 3 presence/absence measurements at each site</span></a>
-<a class="sourceLine" id="cb3-18" title="18"><span class="cf">for</span>(j <span class="cf">in</span> <span class="dv">1</span><span class="op">:</span>J) {</a>
-<a class="sourceLine" id="cb3-19" title="19">  y[,j] &lt;-<span class="st"> </span><span class="kw">rbinom</span>(M, z, p[,j])</a>
-<a class="sourceLine" id="cb3-20" title="20">}</a>
-<a class="sourceLine" id="cb3-21" title="21"><span class="kw">sum</span>(<span class="kw">apply</span>(y, <span class="dv">1</span>, max))               <span class="co"># Number of sites with observed presences</span></a></code></pre></div>
+<a class="sourceLine" id="cb3-11" title="11"><span class="co"># Create a covariate called wind</span></a>
+<a class="sourceLine" id="cb3-12" title="12">wind &lt;-<span class="st"> </span><span class="kw">array</span>(<span class="kw">runif</span>(M <span class="op">*</span><span class="st"> </span>J, <span class="dv">-1</span>, <span class="dv">1</span>), <span class="dt">dim =</span> <span class="kw">c</span>(M, J))</a>
+<a class="sourceLine" id="cb3-13" title="13"></a>
+<a class="sourceLine" id="cb3-14" title="14"><span class="co"># Choose parameter values for measurement error model and</span></a>
+<a class="sourceLine" id="cb3-15" title="15"><span class="co"># compute detectability</span></a>
+<a class="sourceLine" id="cb3-16" title="16">alpha0 &lt;-<span class="st"> </span><span class="dv">-2</span>  <span class="co"># Logit-scale intercept</span></a>
+<a class="sourceLine" id="cb3-17" title="17">alpha1 &lt;-<span class="st"> </span><span class="dv">-3</span>  <span class="co"># Logit-scale slope for wind</span></a>
+<a class="sourceLine" id="cb3-18" title="18">p &lt;-<span class="st"> </span><span class="kw">plogis</span>(alpha0 <span class="op">+</span><span class="st"> </span>alpha1 <span class="op">*</span><span class="st"> </span>wind)  <span class="co"># Detection probability</span></a>
+<a class="sourceLine" id="cb3-19" title="19"><span class="co"># plot(p ~ wind, ylim = c(0,1)) # Look at relationship</span></a>
+<a class="sourceLine" id="cb3-20" title="20"></a>
+<a class="sourceLine" id="cb3-21" title="21"><span class="co"># Take J = 3 presence/absence measurements at each site</span></a>
+<a class="sourceLine" id="cb3-22" title="22"><span class="cf">for</span> (j <span class="cf">in</span> <span class="dv">1</span><span class="op">:</span>J) {</a>
+<a class="sourceLine" id="cb3-23" title="23">    y[, j] &lt;-<span class="st"> </span><span class="kw">rbinom</span>(M, z, p[, j])</a>
+<a class="sourceLine" id="cb3-24" title="24">}</a>
+<a class="sourceLine" id="cb3-25" title="25"><span class="kw">sum</span>(<span class="kw">apply</span>(y, <span class="dv">1</span>, max))  <span class="co"># Number of sites with observed presences</span></a></code></pre></div>
 <pre><code>## [1] 32</code></pre>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb5-1" title="1"><span class="co"># Plot observed data and true effect of wind on detection probability</span></a>
-<a class="sourceLine" id="cb5-2" title="2"><span class="cf">if</span>(DO_PLOT) {</a>
-<a class="sourceLine" id="cb5-3" title="3">  <span class="kw">plot</span>(wind, y, <span class="dt">xlab=</span><span class="st">&quot;Wind&quot;</span>, <span class="dt">ylab=</span><span class="st">&quot;Observed det./nondetection data (y)&quot;</span>, <span class="dt">frame =</span> F, <span class="dt">cex =</span> <span class="fl">1.5</span>)</a>
-<a class="sourceLine" id="cb5-4" title="4">  <span class="kw">plot</span>(<span class="cf">function</span>(x) <span class="kw">plogis</span>(alpha0 <span class="op">+</span><span class="st"> </span>alpha1<span class="op">*</span>x), <span class="dv">-1</span>, <span class="dv">1</span>, <span class="dt">add=</span>T, <span class="dt">lwd=</span><span class="dv">3</span>, <span class="dt">col =</span> <span class="st">&quot;red&quot;</span>)</a>
-<a class="sourceLine" id="cb5-5" title="5">}</a>
-<a class="sourceLine" id="cb5-6" title="6"><span class="co"># Look at the data: occupancy, true presence/absence (z), and measurements (y)</span></a>
-<a class="sourceLine" id="cb5-7" title="7"><span class="kw">cbind</span>(<span class="dt">psi=</span><span class="kw">round</span>(psi,<span class="dv">2</span>), <span class="dt">z=</span>z, <span class="dt">y1=</span>y[,<span class="dv">1</span>], <span class="dt">y2=</span>y[,<span class="dv">2</span>], <span class="dt">y3=</span>y[,<span class="dv">3</span>])</a></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb5-1" title="1"><span class="co"># Plot observed data and true effect of wind on detection</span></a>
+<a class="sourceLine" id="cb5-2" title="2"><span class="co"># probability</span></a>
+<a class="sourceLine" id="cb5-3" title="3"><span class="cf">if</span> (DO_PLOT) {</a>
+<a class="sourceLine" id="cb5-4" title="4">    <span class="kw">plot</span>(wind, y, <span class="dt">xlab =</span> <span class="st">&quot;Wind&quot;</span>, <span class="dt">ylab =</span> <span class="st">&quot;Observed det./nondetection data (y)&quot;</span>,</a>
+<a class="sourceLine" id="cb5-5" title="5">        <span class="dt">frame =</span> F, <span class="dt">cex =</span> <span class="fl">1.5</span>)</a>
+<a class="sourceLine" id="cb5-6" title="6">    <span class="kw">plot</span>(<span class="cf">function</span>(x) <span class="kw">plogis</span>(alpha0 <span class="op">+</span><span class="st"> </span>alpha1 <span class="op">*</span><span class="st"> </span>x), <span class="dv">-1</span>, <span class="dv">1</span>, <span class="dt">add =</span> T,</a>
+<a class="sourceLine" id="cb5-7" title="7">        <span class="dt">lwd =</span> <span class="dv">3</span>, <span class="dt">col =</span> <span class="st">&quot;red&quot;</span>)</a>
+<a class="sourceLine" id="cb5-8" title="8">}</a>
+<a class="sourceLine" id="cb5-9" title="9"></a>
+<a class="sourceLine" id="cb5-10" title="10"><span class="co"># Look at the data: occupancy, true presence/absence (z),</span></a>
+<a class="sourceLine" id="cb5-11" title="11"><span class="co"># and measurements (y)</span></a>
+<a class="sourceLine" id="cb5-12" title="12"><span class="kw">cbind</span>(<span class="dt">psi =</span> <span class="kw">round</span>(psi, <span class="dv">2</span>), <span class="dt">z =</span> z, <span class="dt">y1 =</span> y[, <span class="dv">1</span>], <span class="dt">y2 =</span> y[, <span class="dv">2</span>], <span class="dt">y3 =</span> y[,</a>
+<a class="sourceLine" id="cb5-13" title="13">    <span class="dv">3</span>])</a></code></pre></div>
 <pre><code>##         psi z y1 y2 y3
 ##   [1,] 0.05 0  0  0  0
 ##   [2,] 0.05 0  0  0  0
@@ -871,38 +884,32 @@ slides > slide {
 <a class="sourceLine" id="cb7-3" title="3">hab &lt;-<span class="st"> </span><span class="kw">c</span>(<span class="kw">rep</span>(<span class="st">&quot;A&quot;</span>, <span class="dv">33</span>), <span class="kw">rep</span>(<span class="st">&quot;B&quot;</span>, <span class="dv">33</span>), <span class="kw">rep</span>(<span class="st">&quot;C&quot;</span>, <span class="dv">34</span>))  <span class="co"># Must have M = 100</span></a>
 <a class="sourceLine" id="cb7-4" title="4"></a>
 <a class="sourceLine" id="cb7-5" title="5"><span class="co"># Bundle and summarize data set</span></a>
-<a class="sourceLine" id="cb7-6" title="6"><span class="kw">str</span>( occupancy_data &lt;-<span class="st"> </span><span class="kw">list</span>(<span class="dt">y =</span> y, </a>
-<a class="sourceLine" id="cb7-7" title="7">                            <span class="dt">vegHt =</span> vegHt,</a>
-<a class="sourceLine" id="cb7-8" title="8">                            <span class="dt">wind =</span> wind,</a>
-<a class="sourceLine" id="cb7-9" title="9">                            <span class="dt">M =</span> <span class="kw">nrow</span>(y),</a>
-<a class="sourceLine" id="cb7-10" title="10">                            <span class="dt">J =</span> <span class="kw">ncol</span>(y)))</a></code></pre></div>
+<a class="sourceLine" id="cb7-6" title="6"><span class="kw">str</span>(occupancy_data &lt;-<span class="st"> </span><span class="kw">list</span>(<span class="dt">y =</span> y, <span class="dt">vegHt =</span> vegHt, <span class="dt">wind =</span> wind,</a>
+<a class="sourceLine" id="cb7-7" title="7">    <span class="dt">M =</span> <span class="kw">nrow</span>(y), <span class="dt">J =</span> <span class="kw">ncol</span>(y)))</a></code></pre></div>
 <pre><code>## List of 5
 ##  $ y    : int [1:100, 1:3] 0 0 0 0 0 0 0 0 1 0 ...
 ##  $ vegHt: num [1:100] -0.973 -0.953 -0.882 -0.876 -0.859 ...
 ##  $ wind : num [1:100, 1:3] -0.465 -0.5627 0.0336 -0.4621 -0.6377 ...
 ##  $ M    : int 100
 ##  $ J    : int 3</code></pre>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb9-1" title="1"><span class="co"># Initial values: must give for same quantities as priors given !</span></a>
-<a class="sourceLine" id="cb9-2" title="2">zst &lt;-<span class="st"> </span><span class="kw">apply</span>(y, <span class="dv">1</span>, max)        <span class="co"># Avoid data/model/inits conflict</span></a>
-<a class="sourceLine" id="cb9-3" title="3">occupancy_inits &lt;-<span class="st"> </span><span class="cf">function</span>(){</a>
-<a class="sourceLine" id="cb9-4" title="4">  <span class="kw">list</span>(<span class="dt">z =</span> zst, </a>
-<a class="sourceLine" id="cb9-5" title="5">       <span class="dt">mean.p =</span> <span class="kw">runif</span>(<span class="dv">1</span>), </a>
-<a class="sourceLine" id="cb9-6" title="6">       <span class="dt">alpha1 =</span> <span class="kw">runif</span>(<span class="dv">1</span>), </a>
-<a class="sourceLine" id="cb9-7" title="7">       <span class="dt">mean.psi =</span> <span class="kw">runif</span>(<span class="dv">1</span>), </a>
-<a class="sourceLine" id="cb9-8" title="8">       <span class="dt">beta1 =</span> <span class="kw">runif</span>(<span class="dv">1</span>))</a>
-<a class="sourceLine" id="cb9-9" title="9">}</a></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb9-1" title="1"><span class="co"># Initial values: must give for same quantities as priors</span></a>
+<a class="sourceLine" id="cb9-2" title="2"><span class="co"># given !</span></a>
+<a class="sourceLine" id="cb9-3" title="3">zst &lt;-<span class="st"> </span><span class="kw">apply</span>(y, <span class="dv">1</span>, max)  <span class="co"># Avoid data/model/inits conflict</span></a>
+<a class="sourceLine" id="cb9-4" title="4">occupancy_inits &lt;-<span class="st"> </span><span class="cf">function</span>() {</a>
+<a class="sourceLine" id="cb9-5" title="5">    <span class="kw">list</span>(<span class="dt">z =</span> zst, <span class="dt">mean.p =</span> <span class="kw">runif</span>(<span class="dv">1</span>), <span class="dt">alpha1 =</span> <span class="kw">runif</span>(<span class="dv">1</span>), <span class="dt">mean.psi =</span> <span class="kw">runif</span>(<span class="dv">1</span>),</a>
+<a class="sourceLine" id="cb9-6" title="6">        <span class="dt">beta1 =</span> <span class="kw">runif</span>(<span class="dv">1</span>))</a>
+<a class="sourceLine" id="cb9-7" title="7">}</a></code></pre></div>
 </div>
 <div id="customize-the-samplers" class="slide section level1">
 <h1>Customize the samplers</h1>
 <p>When we go through the setup steps manually, we can modify the sampler choices.</p>
 <div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb10-1" title="1"><span class="co"># Separate constants from data for better workflow.</span></a>
-<a class="sourceLine" id="cb10-2" title="2">occupancy_constants &lt;-<span class="st"> </span>occupancy_data[<span class="kw">c</span>(<span class="st">&#39;M&#39;</span>,<span class="st">&#39;J&#39;</span>)]</a>
-<a class="sourceLine" id="cb10-3" title="3">occupancy_data2 &lt;-<span class="st"> </span>occupancy_data[<span class="kw">c</span>(<span class="st">&#39;y&#39;</span>,<span class="st">&#39;vegHt&#39;</span>,<span class="st">&#39;wind&#39;</span>)]</a>
-<a class="sourceLine" id="cb10-4" title="4"><span class="co"># Build the model</span></a>
-<a class="sourceLine" id="cb10-5" title="5">occ_model &lt;-<span class="st"> </span><span class="kw">nimbleModel</span>(Section10p4_code,</a>
-<a class="sourceLine" id="cb10-6" title="6">                         <span class="dt">constants =</span> occupancy_constants,</a>
-<a class="sourceLine" id="cb10-7" title="7">                         <span class="dt">data =</span> occupancy_data2,</a>
-<a class="sourceLine" id="cb10-8" title="8">                         <span class="dt">inits =</span> <span class="kw">occupancy_inits</span>())</a></code></pre></div>
+<a class="sourceLine" id="cb10-2" title="2">occupancy_constants &lt;-<span class="st"> </span>occupancy_data[<span class="kw">c</span>(<span class="st">&quot;M&quot;</span>, <span class="st">&quot;J&quot;</span>)]</a>
+<a class="sourceLine" id="cb10-3" title="3">occupancy_data2 &lt;-<span class="st"> </span>occupancy_data[<span class="kw">c</span>(<span class="st">&quot;y&quot;</span>, <span class="st">&quot;vegHt&quot;</span>, <span class="st">&quot;wind&quot;</span>)]</a>
+<a class="sourceLine" id="cb10-4" title="4"></a>
+<a class="sourceLine" id="cb10-5" title="5"><span class="co"># Build the model</span></a>
+<a class="sourceLine" id="cb10-6" title="6">occ_model &lt;-<span class="st"> </span><span class="kw">nimbleModel</span>(Section10p4_code, <span class="dt">constants =</span> occupancy_constants,</a>
+<a class="sourceLine" id="cb10-7" title="7">    <span class="dt">data =</span> occupancy_data2, <span class="dt">inits =</span> <span class="kw">occupancy_inits</span>())</a></code></pre></div>
 <pre><code>## Defining model</code></pre>
 <pre><code>## Building model</code></pre>
 <pre><code>## Setting data and initial values</code></pre>
@@ -1038,10 +1045,14 @@ slides > slide {
 <a class="sourceLine" id="cb20-3" title="3">paramNodes</a></code></pre></div>
 <pre><code>## [1] &quot;mean.p&quot;   &quot;alpha1&quot;   &quot;mean.psi&quot; &quot;beta1&quot;</code></pre>
 <div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb22-1" title="1">occ_MCMCconf<span class="op">$</span><span class="kw">removeSampler</span>(paramNodes)</a>
-<a class="sourceLine" id="cb22-2" title="2"><span class="cf">for</span>(node <span class="cf">in</span> paramNodes)</a>
-<a class="sourceLine" id="cb22-3" title="3">  occ_MCMCconf<span class="op">$</span><span class="kw">addSampler</span>(<span class="dt">target=</span>node, <span class="dt">type=</span><span class="st">&quot;slice&quot;</span>)</a>
-<a class="sourceLine" id="cb22-4" title="4"><span class="co"># Alternative: occ_MCMCconf$addSampler(target=paramNodes, type=&quot;slice&quot;, targetByNode=TRUE)</span></a>
-<a class="sourceLine" id="cb22-5" title="5">occ_MCMCconf<span class="op">$</span><span class="kw">printSamplers</span>()</a></code></pre></div>
+<a class="sourceLine" id="cb22-2" title="2"><span class="cf">for</span> (node <span class="cf">in</span> paramNodes) {</a>
+<a class="sourceLine" id="cb22-3" title="3">    occ_MCMCconf<span class="op">$</span><span class="kw">addSampler</span>(<span class="dt">target =</span> node, <span class="dt">type =</span> <span class="st">&quot;slice&quot;</span>)</a>
+<a class="sourceLine" id="cb22-4" title="4">}</a>
+<a class="sourceLine" id="cb22-5" title="5"></a>
+<a class="sourceLine" id="cb22-6" title="6"><span class="co"># Alternative: occ_MCMCconf$addSampler(target=paramNodes,</span></a>
+<a class="sourceLine" id="cb22-7" title="7"><span class="co"># type=&#39;slice&#39;, targetByNode=TRUE)</span></a>
+<a class="sourceLine" id="cb22-8" title="8"></a>
+<a class="sourceLine" id="cb22-9" title="9">occ_MCMCconf<span class="op">$</span><span class="kw">printSamplers</span>()</a></code></pre></div>
 <pre><code>## [1]   binary sampler: z[1]
 ## [2]   binary sampler: z[2]
 ## [3]   binary sampler: z[3]
@@ -1155,12 +1166,13 @@ slides > slide {
 <pre><code>## Compiling
 ##   [Note] This may take a minute.
 ##   [Note] Use &#39;showCompilerOutput = TRUE&#39; to see C++ compilation details.</code></pre>
-<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb26-1" title="1">Cocc_MCMC &lt;-<span class="st"> </span><span class="kw">compileNimble</span>(occ_MCMC, <span class="dt">project=</span>Cocc_model)</a></code></pre></div>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb26-1" title="1">Cocc_MCMC &lt;-<span class="st"> </span><span class="kw">compileNimble</span>(occ_MCMC, <span class="dt">project =</span> Cocc_model)</a></code></pre></div>
 <pre><code>## Compiling
 ##   [Note] This may take a minute.
 ##   [Note] Use &#39;showCompilerOutput = TRUE&#39; to see C++ compilation details.</code></pre>
-<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb28-1" title="1"><span class="co"># Alternative: compiled &lt;- compileNimble(occ_model, occ_MCMC)</span></a>
-<a class="sourceLine" id="cb28-2" title="2">samples &lt;-<span class="st"> </span><span class="kw">runMCMC</span>(Cocc_MCMC, <span class="dt">niter =</span> <span class="dv">10000</span>, <span class="dt">nburnin=</span><span class="dv">1000</span>)</a></code></pre></div>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb28-1" title="1"><span class="co"># Alternative: compiled &lt;- compileNimble(occ_model,</span></a>
+<a class="sourceLine" id="cb28-2" title="2"><span class="co"># occ_MCMC)</span></a>
+<a class="sourceLine" id="cb28-3" title="3">samples &lt;-<span class="st"> </span><span class="kw">runMCMC</span>(Cocc_MCMC, <span class="dt">niter =</span> <span class="dv">10000</span>, <span class="dt">nburnin =</span> <span class="dv">1000</span>)</a></code></pre></div>
 <pre><code>## running chain 1...</code></pre>
 <pre><code>## |-------------|-------------|-------------|-------------|
 ## |-------------------------------------------------------|</code></pre>
@@ -1180,11 +1192,8 @@ slides > slide {
 <li>NIMBLE (uniquely?) can combine HMC with other samplers.</li>
 </ul>
 <div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb33-1" title="1"><span class="kw">library</span>(nimbleHMC)</a>
-<a class="sourceLine" id="cb33-2" title="2">occ_model &lt;-<span class="st"> </span><span class="kw">nimbleModel</span>(Section10p4_code,</a>
-<a class="sourceLine" id="cb33-3" title="3">                         <span class="dt">constants =</span> occupancy_constants,</a>
-<a class="sourceLine" id="cb33-4" title="4">                         <span class="dt">data =</span> occupancy_data2,</a>
-<a class="sourceLine" id="cb33-5" title="5">                         <span class="dt">inits =</span> <span class="kw">occupancy_inits</span>(),</a>
-<a class="sourceLine" id="cb33-6" title="6">                         <span class="dt">buildDerivs =</span> <span class="ot">TRUE</span>) <span class="co"># WE NEED AUTOMATIC DERIVATES FOR HMC</span></a></code></pre></div>
+<a class="sourceLine" id="cb33-2" title="2">occ_model &lt;-<span class="st"> </span><span class="kw">nimbleModel</span>(Section10p4_code, <span class="dt">constants =</span> occupancy_constants,</a>
+<a class="sourceLine" id="cb33-3" title="3">    <span class="dt">data =</span> occupancy_data2, <span class="dt">inits =</span> <span class="kw">occupancy_inits</span>(), <span class="dt">buildDerivs =</span> <span class="ot">TRUE</span>)  <span class="co"># WE NEED AUTOMATIC DERIVATES FOR HMC</span></a></code></pre></div>
 <pre><code>## Defining model</code></pre>
 <pre><code>## Building model</code></pre>
 <pre><code>## Setting data and initial values</code></pre>
@@ -1204,7 +1213,7 @@ slides > slide {
 ##   - z[]  (100 elements)</code></pre>
 <div class="sourceCode" id="cb41"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb41-1" title="1">paramNodes &lt;-<span class="st"> </span>occ_model<span class="op">$</span><span class="kw">getNodeNames</span>(<span class="dt">topOnly =</span> <span class="ot">TRUE</span>)</a>
 <a class="sourceLine" id="cb41-2" title="2">occ_MCMCconf<span class="op">$</span><span class="kw">removeSampler</span>(paramNodes)</a>
-<a class="sourceLine" id="cb41-3" title="3">occ_MCMCconf<span class="op">$</span><span class="kw">addSampler</span>(<span class="dt">target=</span>paramNodes, <span class="dt">type=</span><span class="st">&quot;NUTS&quot;</span>)</a>
+<a class="sourceLine" id="cb41-3" title="3">occ_MCMCconf<span class="op">$</span><span class="kw">addSampler</span>(<span class="dt">target =</span> paramNodes, <span class="dt">type =</span> <span class="st">&quot;NUTS&quot;</span>)</a>
 <a class="sourceLine" id="cb41-4" title="4"><span class="co"># Alternative: addHMC(occ_MCMCconf, paramNodes)</span></a>
 <a class="sourceLine" id="cb41-5" title="5">occ_MCMCconf<span class="op">$</span><span class="kw">printSamplers</span>()</a></code></pre></div>
 <pre><code>## [1]   binary sampler: z[1]
@@ -1316,11 +1325,11 @@ slides > slide {
 <pre><code>## Compiling
 ##   [Note] This may take a minute.
 ##   [Note] Use &#39;showCompilerOutput = TRUE&#39; to see C++ compilation details.</code></pre>
-<div class="sourceCode" id="cb45"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb45-1" title="1">Cocc_MCMC &lt;-<span class="st"> </span><span class="kw">compileNimble</span>(occ_MCMC, <span class="dt">project=</span>Cocc_model) <span class="co"># much longer due to AD</span></a></code></pre></div>
+<div class="sourceCode" id="cb45"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb45-1" title="1">Cocc_MCMC &lt;-<span class="st"> </span><span class="kw">compileNimble</span>(occ_MCMC, <span class="dt">project =</span> Cocc_model)  <span class="co"># much longer due to AD</span></a></code></pre></div>
 <pre><code>## Compiling
 ##   [Note] This may take a minute.
 ##   [Note] Use &#39;showCompilerOutput = TRUE&#39; to see C++ compilation details.</code></pre>
-<div class="sourceCode" id="cb47"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb47-1" title="1">HMCsamples &lt;-<span class="st"> </span><span class="kw">runMCMC</span>(Cocc_MCMC, <span class="dt">niter=</span><span class="dv">2000</span>, <span class="dt">nburnin=</span><span class="dv">1000</span>) <span class="co"># burn-in (&quot;warmup&quot;) is typically half of niter (default)</span></a></code></pre></div>
+<div class="sourceCode" id="cb47"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb47-1" title="1">HMCsamples &lt;-<span class="st"> </span><span class="kw">runMCMC</span>(Cocc_MCMC, <span class="dt">niter =</span> <span class="dv">2000</span>, <span class="dt">nburnin =</span> <span class="dv">1000</span>)  <span class="co"># burn-in (&#39;warmup&#39;) is typically half of niter (default)</span></a></code></pre></div>
 <pre><code>## running chain 1...</code></pre>
 <pre><code>##   [Note] NUTS sampler (nodes: mean.p, alpha1, mean.psi, beta1) is using 1000 warmup iterations.
 ##          Since `warmupMode` is &#39;default&#39; and `nburnin` &gt; 0,
@@ -1355,45 +1364,41 @@ slides > slide {
 <h1>Run some comparisons with <code>compareMCMCs</code></h1>
 <p>Make a function to return each configuration.</p>
 <div class="sourceCode" id="cb52"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb52-1" title="1">confSlice &lt;-<span class="st"> </span><span class="cf">function</span>(model) {</a>
-<a class="sourceLine" id="cb52-2" title="2">  conf &lt;-<span class="st"> </span><span class="kw">configureMCMC</span>(model)</a>
-<a class="sourceLine" id="cb52-3" title="3">  paramNodes &lt;-<span class="st"> </span>model<span class="op">$</span><span class="kw">getNodeNames</span>(<span class="dt">topOnly=</span><span class="ot">TRUE</span>)</a>
-<a class="sourceLine" id="cb52-4" title="4">  conf<span class="op">$</span><span class="kw">replaceSamplers</span>(paramNodes, <span class="dt">type=</span><span class="st">&quot;slice&quot;</span>, <span class="dt">targetByNode=</span><span class="ot">TRUE</span>)</a>
-<a class="sourceLine" id="cb52-5" title="5">  conf</a>
+<a class="sourceLine" id="cb52-2" title="2">    conf &lt;-<span class="st"> </span><span class="kw">configureMCMC</span>(model)</a>
+<a class="sourceLine" id="cb52-3" title="3">    paramNodes &lt;-<span class="st"> </span>model<span class="op">$</span><span class="kw">getNodeNames</span>(<span class="dt">topOnly =</span> <span class="ot">TRUE</span>)</a>
+<a class="sourceLine" id="cb52-4" title="4">    conf<span class="op">$</span><span class="kw">replaceSamplers</span>(paramNodes, <span class="dt">type =</span> <span class="st">&quot;slice&quot;</span>, <span class="dt">targetByNode =</span> <span class="ot">TRUE</span>)</a>
+<a class="sourceLine" id="cb52-5" title="5">    conf</a>
 <a class="sourceLine" id="cb52-6" title="6">}</a>
-<a class="sourceLine" id="cb52-7" title="7">confHMC &lt;-<span class="st"> </span><span class="cf">function</span>(model) {</a>
-<a class="sourceLine" id="cb52-8" title="8">  conf &lt;-<span class="st"> </span><span class="kw">configureMCMC</span>(model)</a>
-<a class="sourceLine" id="cb52-9" title="9">  paramNodes &lt;-<span class="st"> </span>model<span class="op">$</span><span class="kw">getNodeNames</span>(<span class="dt">topOnly=</span><span class="ot">TRUE</span>)</a>
-<a class="sourceLine" id="cb52-10" title="10">  conf<span class="op">$</span><span class="kw">removeSampler</span>(paramNodes)</a>
-<a class="sourceLine" id="cb52-11" title="11">  conf<span class="op">$</span><span class="kw">addSampler</span>(paramNodes, <span class="dt">type=</span><span class="st">&quot;NUTS&quot;</span>)</a>
-<a class="sourceLine" id="cb52-12" title="12">  conf</a>
-<a class="sourceLine" id="cb52-13" title="13">}</a>
-<a class="sourceLine" id="cb52-14" title="14">confBarker &lt;-<span class="st"> </span><span class="cf">function</span>(model) {</a>
-<a class="sourceLine" id="cb52-15" title="15">  conf &lt;-<span class="st"> </span><span class="kw">configureMCMC</span>(model)</a>
-<a class="sourceLine" id="cb52-16" title="16">  paramNodes &lt;-<span class="st"> </span>model<span class="op">$</span><span class="kw">getNodeNames</span>(<span class="dt">topOnly=</span><span class="ot">TRUE</span>)</a>
-<a class="sourceLine" id="cb52-17" title="17">  conf<span class="op">$</span><span class="kw">removeSampler</span>(paramNodes)</a>
-<a class="sourceLine" id="cb52-18" title="18">  conf<span class="op">$</span><span class="kw">addSampler</span>(paramNodes, <span class="dt">type=</span><span class="st">&quot;barker&quot;</span>)</a>
-<a class="sourceLine" id="cb52-19" title="19">  conf</a>
-<a class="sourceLine" id="cb52-20" title="20">}</a></code></pre></div>
+<a class="sourceLine" id="cb52-7" title="7"></a>
+<a class="sourceLine" id="cb52-8" title="8">confHMC &lt;-<span class="st"> </span><span class="cf">function</span>(model) {</a>
+<a class="sourceLine" id="cb52-9" title="9">    conf &lt;-<span class="st"> </span><span class="kw">configureMCMC</span>(model)</a>
+<a class="sourceLine" id="cb52-10" title="10">    paramNodes &lt;-<span class="st"> </span>model<span class="op">$</span><span class="kw">getNodeNames</span>(<span class="dt">topOnly =</span> <span class="ot">TRUE</span>)</a>
+<a class="sourceLine" id="cb52-11" title="11">    conf<span class="op">$</span><span class="kw">removeSampler</span>(paramNodes)</a>
+<a class="sourceLine" id="cb52-12" title="12">    conf<span class="op">$</span><span class="kw">addSampler</span>(paramNodes, <span class="dt">type =</span> <span class="st">&quot;NUTS&quot;</span>)</a>
+<a class="sourceLine" id="cb52-13" title="13">    conf</a>
+<a class="sourceLine" id="cb52-14" title="14">}</a>
+<a class="sourceLine" id="cb52-15" title="15"></a>
+<a class="sourceLine" id="cb52-16" title="16">confBarker &lt;-<span class="st"> </span><span class="cf">function</span>(model) {</a>
+<a class="sourceLine" id="cb52-17" title="17">    conf &lt;-<span class="st"> </span><span class="kw">configureMCMC</span>(model)</a>
+<a class="sourceLine" id="cb52-18" title="18">    paramNodes &lt;-<span class="st"> </span>model<span class="op">$</span><span class="kw">getNodeNames</span>(<span class="dt">topOnly =</span> <span class="ot">TRUE</span>)</a>
+<a class="sourceLine" id="cb52-19" title="19">    conf<span class="op">$</span><span class="kw">removeSampler</span>(paramNodes)</a>
+<a class="sourceLine" id="cb52-20" title="20">    conf<span class="op">$</span><span class="kw">addSampler</span>(paramNodes, <span class="dt">type =</span> <span class="st">&quot;barker&quot;</span>)</a>
+<a class="sourceLine" id="cb52-21" title="21">    conf</a>
+<a class="sourceLine" id="cb52-22" title="22">}</a></code></pre></div>
 </div>
 <div id="run-some-comparisons-with-comparemcmcs-2" class="slide section level1">
 <h1>Run some comparisons with <code>compareMCMCs</code></h1>
-<div class="sourceCode" id="cb53"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb53-1" title="1">occ_model &lt;-<span class="st"> </span><span class="kw">nimbleModel</span>(Section10p4_code,</a>
-<a class="sourceLine" id="cb53-2" title="2">                         <span class="dt">constants =</span> occupancy_constants,</a>
-<a class="sourceLine" id="cb53-3" title="3">                         <span class="dt">data =</span> occupancy_data2,</a>
-<a class="sourceLine" id="cb53-4" title="4">                         <span class="dt">inits =</span> <span class="kw">occupancy_inits</span>(),</a>
-<a class="sourceLine" id="cb53-5" title="5">                         <span class="dt">buildDerivs =</span> <span class="ot">TRUE</span>) </a></code></pre></div>
+<div class="sourceCode" id="cb53"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb53-1" title="1">occ_model &lt;-<span class="st"> </span><span class="kw">nimbleModel</span>(Section10p4_code, <span class="dt">constants =</span> occupancy_constants,</a>
+<a class="sourceLine" id="cb53-2" title="2">    <span class="dt">data =</span> occupancy_data2, <span class="dt">inits =</span> <span class="kw">occupancy_inits</span>(), <span class="dt">buildDerivs =</span> <span class="ot">TRUE</span>)</a></code></pre></div>
 <pre><code>## Defining model</code></pre>
 <pre><code>## Building model</code></pre>
 <pre><code>## Setting data and initial values</code></pre>
 <pre><code>## Running calculate on model
 ##   [Note] Any error reports that follow may simply reflect missing values in model variables.</code></pre>
 <pre><code>## Checking model sizes and dimensions</code></pre>
-<div class="sourceCode" id="cb59"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb59-1" title="1">comparisons1 &lt;-<span class="st"> </span><span class="kw">compareMCMCs</span>(</a>
-<a class="sourceLine" id="cb59-2" title="2">  <span class="kw">list</span>(<span class="dt">model=</span>occ_model),</a>
-<a class="sourceLine" id="cb59-3" title="3">  <span class="dt">nimbleMCMCdefs=</span><span class="kw">list</span>(<span class="dt">myslice=</span><span class="st">&#39;confSlice&#39;</span>,<span class="dt">Barker=</span><span class="st">&#39;confBarker&#39;</span>),</a>
-<a class="sourceLine" id="cb59-4" title="4">  <span class="dt">MCMCs=</span><span class="kw">c</span>(<span class="st">&#39;nimble&#39;</span>,<span class="st">&#39;myslice&#39;</span>,<span class="st">&#39;Barker&#39;</span>),</a>
-<a class="sourceLine" id="cb59-5" title="5">  <span class="dt">MCMCcontrol =</span> <span class="kw">list</span>(<span class="dt">niter=</span><span class="dv">20000</span>, <span class="dt">burnin=</span><span class="dv">1000</span>)</a>
-<a class="sourceLine" id="cb59-6" title="6">)</a></code></pre></div>
+<div class="sourceCode" id="cb59"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb59-1" title="1">comparisons1 &lt;-<span class="st"> </span><span class="kw">compareMCMCs</span>(<span class="kw">list</span>(<span class="dt">model =</span> occ_model), <span class="dt">nimbleMCMCdefs =</span> <span class="kw">list</span>(<span class="dt">myslice =</span> <span class="st">&quot;confSlice&quot;</span>,</a>
+<a class="sourceLine" id="cb59-2" title="2">    <span class="dt">Barker =</span> <span class="st">&quot;confBarker&quot;</span>), <span class="dt">MCMCs =</span> <span class="kw">c</span>(<span class="st">&quot;nimble&quot;</span>, <span class="st">&quot;myslice&quot;</span>, <span class="st">&quot;Barker&quot;</span>),</a>
+<a class="sourceLine" id="cb59-3" title="3">    <span class="dt">MCMCcontrol =</span> <span class="kw">list</span>(<span class="dt">niter =</span> <span class="dv">20000</span>, <span class="dt">burnin =</span> <span class="dv">1000</span>))</a></code></pre></div>
 <pre><code>## ===== Monitors =====
 ## thin = 1: alpha1, beta1, mean.p, mean.psi
 ## ===== Samplers =====
@@ -1436,12 +1441,8 @@ slides > slide {
 ## |-------------------------------------------------------|
 ## |-------------|-------------|-------------|-------------|
 ## |-------------------------------------------------------|</code></pre>
-<div class="sourceCode" id="cb64"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb64-1" title="1">comparisons2 &lt;-<span class="st"> </span><span class="kw">compareMCMCs</span>(</a>
-<a class="sourceLine" id="cb64-2" title="2">  <span class="kw">list</span>(<span class="dt">model=</span>occ_model),</a>
-<a class="sourceLine" id="cb64-3" title="3">  <span class="dt">nimbleMCMCdefs=</span><span class="kw">list</span>(<span class="dt">HMC=</span><span class="st">&#39;confHMC&#39;</span>),</a>
-<a class="sourceLine" id="cb64-4" title="4">  <span class="dt">MCMCs=</span><span class="kw">c</span>(<span class="st">&#39;HMC&#39;</span>),</a>
-<a class="sourceLine" id="cb64-5" title="5">  <span class="dt">MCMCcontrol =</span> <span class="kw">list</span>(<span class="dt">niter=</span><span class="dv">2000</span>, <span class="dt">burnin=</span><span class="dv">1000</span>)</a>
-<a class="sourceLine" id="cb64-6" title="6">)</a></code></pre></div>
+<div class="sourceCode" id="cb64"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb64-1" title="1">comparisons2 &lt;-<span class="st"> </span><span class="kw">compareMCMCs</span>(<span class="kw">list</span>(<span class="dt">model =</span> occ_model), <span class="dt">nimbleMCMCdefs =</span> <span class="kw">list</span>(<span class="dt">HMC =</span> <span class="st">&quot;confHMC&quot;</span>),</a>
+<a class="sourceLine" id="cb64-2" title="2">    <span class="dt">MCMCs =</span> <span class="kw">c</span>(<span class="st">&quot;HMC&quot;</span>), <span class="dt">MCMCcontrol =</span> <span class="kw">list</span>(<span class="dt">niter =</span> <span class="dv">2000</span>, <span class="dt">burnin =</span> <span class="dv">1000</span>))</a></code></pre></div>
 <pre><code>## ===== Monitors =====
 ## thin = 1: alpha1, beta1, mean.p, mean.psi
 ## ===== Samplers =====
@@ -1468,49 +1469,51 @@ slides > slide {
 </div>
 <div id="run-some-comparisons-with-comparemcmcs-3" class="slide section level1">
 <h1>Run some comparisons with <code>compareMCMCs</code></h1>
-<div class="sourceCode" id="cb68"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb68-1" title="1">comparisons &lt;-<span class="st"> </span><span class="kw">c</span>(comparisons1, comparisons2)</a>
-<a class="sourceLine" id="cb68-2" title="2"><span class="kw">make_MCMC_comparison_pages</span>(comparisons, <span class="dt">dir=</span><span class="st">&quot;MCMC_comparisons_occ&quot;</span>)</a></code></pre></div>
-<p>Comparison results that come with these slides are <a href="MCMC_comparisons_occ_orig/model.html">here</a></p>
-<p>Comparison results if you ran the code yourself are <a href="MCMC_comparisons_occ/model.html">here</a>.</p>
+<pre><code>## Loading required namespace: xtable</code></pre>
+<div class="sourceCode" id="cb69"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb69-1" title="1">comparisons &lt;-<span class="st"> </span><span class="kw">c</span>(comparisons1, comparisons2)</a>
+<a class="sourceLine" id="cb69-2" title="2"></a>
+<a class="sourceLine" id="cb69-3" title="3"><span class="kw">make_MCMC_comparison_pages</span>(comparisons, <span class="dt">dir =</span> <span class="st">&quot;MCMC_comparisons_occ&quot;</span>)</a></code></pre></div>
+<p>Comparison results that come with these slides are <a href="MCMC_comparisons_occ_orig/model.html" target="_blank" style="color: blue">here</a></p>
+<p>Comparison results if you ran the code yourself are <a href="MCMC_comparisons_occ/model.html" target="_blank" style="color: blue">here</a></p>
 </div>
 <div id="comparisons-for-marginalized-version-using-docc_v" class="slide section level1">
 <h1>Comparisons for marginalized version using <code>dOcc_v</code></h1>
-<p>Make marginalized version using <code>dOcc_v</code></p>
-<div class="sourceCode" id="cb69"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb69-1" title="1"><span class="kw">library</span>(nimbleEcology)</a>
-<a class="sourceLine" id="cb69-2" title="2">Section10p4_code_dOcc &lt;-<span class="st"> </span><span class="kw">nimbleCode</span>({</a>
-<a class="sourceLine" id="cb69-3" title="3">  <span class="co"># Priors</span></a>
-<a class="sourceLine" id="cb69-4" title="4">  mean.p <span class="op">~</span><span class="st"> </span><span class="kw">dunif</span>(<span class="dv">0</span>, <span class="dv">1</span>)         <span class="co"># Detection intercept on prob. scale</span></a>
-<a class="sourceLine" id="cb69-5" title="5">  alpha0 &lt;-<span class="st"> </span><span class="kw">logit</span>(mean.p)      <span class="co"># Detection intercept</span></a>
-<a class="sourceLine" id="cb69-6" title="6">  alpha1 <span class="op">~</span><span class="st"> </span><span class="kw">dunif</span>(<span class="op">-</span><span class="dv">20</span>, <span class="dv">20</span>)      <span class="co"># Detection slope on wind</span></a>
-<a class="sourceLine" id="cb69-7" title="7">  mean.psi <span class="op">~</span><span class="st"> </span><span class="kw">dunif</span>(<span class="dv">0</span>, <span class="dv">1</span>)       <span class="co"># Occupancy intercept on prob. scale</span></a>
-<a class="sourceLine" id="cb69-8" title="8">  beta0 &lt;-<span class="st"> </span><span class="kw">logit</span>(mean.psi)     <span class="co"># Occupancy intercept</span></a>
-<a class="sourceLine" id="cb69-9" title="9">  beta1 <span class="op">~</span><span class="st"> </span><span class="kw">dunif</span>(<span class="op">-</span><span class="dv">20</span>, <span class="dv">20</span>)       <span class="co"># Occupancy slope on vegHt</span></a>
-<a class="sourceLine" id="cb69-10" title="10">  </a>
-<a class="sourceLine" id="cb69-11" title="11">  <span class="co"># Likelihood</span></a>
-<a class="sourceLine" id="cb69-12" title="12">  <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="op">:</span>M) {</a>
-<a class="sourceLine" id="cb69-13" title="13">    <span class="co"># True state model for the partially observed true state</span></a>
-<a class="sourceLine" id="cb69-14" title="14">    <span class="kw">logit</span>(psi[i]) &lt;-<span class="st"> </span>beta0 <span class="op">+</span><span class="st"> </span>beta1 <span class="op">*</span><span class="st"> </span>vegHt[i]</a>
-<a class="sourceLine" id="cb69-15" title="15">    <span class="cf">for</span> (j <span class="cf">in</span> <span class="dv">1</span><span class="op">:</span>J) {</a>
-<a class="sourceLine" id="cb69-16" title="16">      <span class="co"># Observation model for the actual observations</span></a>
-<a class="sourceLine" id="cb69-17" title="17">      <span class="kw">logit</span>(p[i,j]) &lt;-<span class="st"> </span>alpha0 <span class="op">+</span><span class="st"> </span>alpha1 <span class="op">*</span><span class="st"> </span>wind[i,j]</a>
-<a class="sourceLine" id="cb69-18" title="18">    }</a>
-<a class="sourceLine" id="cb69-19" title="19">    y[i, <span class="dv">1</span><span class="op">:</span>J] <span class="op">~</span><span class="st"> </span><span class="kw">dOcc_v</span>(psi[i], p[i,<span class="dv">1</span><span class="op">:</span>J], <span class="dt">len=</span>J)</a>
-<a class="sourceLine" id="cb69-20" title="20">  }</a>
-<a class="sourceLine" id="cb69-21" title="21">  <span class="co"># Derived quantities are removed.</span></a>
-<a class="sourceLine" id="cb69-22" title="22">}</a>
-<a class="sourceLine" id="cb69-23" title="23">)</a></code></pre></div>
+<p>Make marginalized version using <code>dOcc_v</code> from <code>nimbleEcology</code></p>
+<div class="sourceCode" id="cb70"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb70-1" title="1"><span class="kw">library</span>(nimbleEcology)</a>
+<a class="sourceLine" id="cb70-2" title="2"></a>
+<a class="sourceLine" id="cb70-3" title="3">Section10p4_code_dOcc &lt;-<span class="st"> </span><span class="kw">nimbleCode</span>({</a>
+<a class="sourceLine" id="cb70-4" title="4">    <span class="co"># Priors</span></a>
+<a class="sourceLine" id="cb70-5" title="5">    mean.p <span class="op">~</span><span class="st"> </span><span class="kw">dunif</span>(<span class="dv">0</span>, <span class="dv">1</span>)  <span class="co"># Detection intercept on prob. scale</span></a>
+<a class="sourceLine" id="cb70-6" title="6">    alpha0 &lt;-<span class="st"> </span><span class="kw">logit</span>(mean.p)  <span class="co"># Detection intercept</span></a>
+<a class="sourceLine" id="cb70-7" title="7">    alpha1 <span class="op">~</span><span class="st"> </span><span class="kw">dunif</span>(<span class="op">-</span><span class="dv">20</span>, <span class="dv">20</span>)  <span class="co"># Detection slope on wind</span></a>
+<a class="sourceLine" id="cb70-8" title="8">    mean.psi <span class="op">~</span><span class="st"> </span><span class="kw">dunif</span>(<span class="dv">0</span>, <span class="dv">1</span>)  <span class="co"># Occupancy intercept on prob. scale</span></a>
+<a class="sourceLine" id="cb70-9" title="9">    beta0 &lt;-<span class="st"> </span><span class="kw">logit</span>(mean.psi)  <span class="co"># Occupancy intercept</span></a>
+<a class="sourceLine" id="cb70-10" title="10">    beta1 <span class="op">~</span><span class="st"> </span><span class="kw">dunif</span>(<span class="op">-</span><span class="dv">20</span>, <span class="dv">20</span>)  <span class="co"># Occupancy slope on vegHt</span></a>
+<a class="sourceLine" id="cb70-11" title="11"></a>
+<a class="sourceLine" id="cb70-12" title="12">    <span class="co"># Likelihood</span></a>
+<a class="sourceLine" id="cb70-13" title="13">    <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="op">:</span>M) {</a>
+<a class="sourceLine" id="cb70-14" title="14">        <span class="co"># True state model for the partially observed true</span></a>
+<a class="sourceLine" id="cb70-15" title="15">        <span class="co"># state</span></a>
+<a class="sourceLine" id="cb70-16" title="16">        <span class="kw">logit</span>(psi[i]) &lt;-<span class="st"> </span>beta0 <span class="op">+</span><span class="st"> </span>beta1 <span class="op">*</span><span class="st"> </span>vegHt[i]</a>
+<a class="sourceLine" id="cb70-17" title="17">        <span class="cf">for</span> (j <span class="cf">in</span> <span class="dv">1</span><span class="op">:</span>J) {</a>
+<a class="sourceLine" id="cb70-18" title="18">            <span class="co"># Observation model for the actual observations</span></a>
+<a class="sourceLine" id="cb70-19" title="19">            <span class="kw">logit</span>(p[i, j]) &lt;-<span class="st"> </span>alpha0 <span class="op">+</span><span class="st"> </span>alpha1 <span class="op">*</span><span class="st"> </span>wind[i, j]</a>
+<a class="sourceLine" id="cb70-20" title="20">        }</a>
+<a class="sourceLine" id="cb70-21" title="21">        y[i, <span class="dv">1</span><span class="op">:</span>J] <span class="op">~</span><span class="st"> </span><span class="kw">dOcc_v</span>(psi[i], p[i, <span class="dv">1</span><span class="op">:</span>J], <span class="dt">len =</span> J)</a>
+<a class="sourceLine" id="cb70-22" title="22">    }</a>
+<a class="sourceLine" id="cb70-23" title="23">    <span class="co"># Derived quantities are removed.</span></a>
+<a class="sourceLine" id="cb70-24" title="24">})</a></code></pre></div>
 </div>
 <div id="comparisons-for-marginalized-version-using-docc_v-1" class="slide section level1">
 <h1>Comparisons for marginalized version using <code>dOcc_v</code></h1>
 <p>Build the model</p>
-<div class="sourceCode" id="cb70"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb70-1" title="1"><span class="co"># Separate constants from data for better workflow.</span></a>
-<a class="sourceLine" id="cb70-2" title="2">occupancy_constants &lt;-<span class="st"> </span>occupancy_data[<span class="kw">c</span>(<span class="st">&#39;M&#39;</span>,<span class="st">&#39;J&#39;</span>)]</a>
-<a class="sourceLine" id="cb70-3" title="3">occupancy_data2 &lt;-<span class="st"> </span>occupancy_data[<span class="kw">c</span>(<span class="st">&#39;y&#39;</span>,<span class="st">&#39;vegHt&#39;</span>,<span class="st">&#39;wind&#39;</span>)]</a>
-<a class="sourceLine" id="cb70-4" title="4">occ_model_dOcc &lt;-<span class="st"> </span><span class="kw">nimbleModel</span>(Section10p4_code_dOcc,</a>
-<a class="sourceLine" id="cb70-5" title="5">                         <span class="dt">data =</span> occupancy_data2,</a>
-<a class="sourceLine" id="cb70-6" title="6">                         <span class="dt">constants =</span> occupancy_constants,</a>
-<a class="sourceLine" id="cb70-7" title="7">                         <span class="dt">inits =</span> <span class="kw">occupancy_inits</span>(),</a>
-<a class="sourceLine" id="cb70-8" title="8">                         <span class="dt">buildDerivs=</span><span class="ot">TRUE</span>)</a></code></pre></div>
+<div class="sourceCode" id="cb71"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb71-1" title="1"><span class="co"># Separate constants from data for better workflow.</span></a>
+<a class="sourceLine" id="cb71-2" title="2">occupancy_constants &lt;-<span class="st"> </span>occupancy_data[<span class="kw">c</span>(<span class="st">&quot;M&quot;</span>, <span class="st">&quot;J&quot;</span>)]</a>
+<a class="sourceLine" id="cb71-3" title="3">occupancy_data2 &lt;-<span class="st"> </span>occupancy_data[<span class="kw">c</span>(<span class="st">&quot;y&quot;</span>, <span class="st">&quot;vegHt&quot;</span>, <span class="st">&quot;wind&quot;</span>)]</a>
+<a class="sourceLine" id="cb71-4" title="4"></a>
+<a class="sourceLine" id="cb71-5" title="5">occ_model_dOcc &lt;-<span class="st"> </span><span class="kw">nimbleModel</span>(Section10p4_code_dOcc, <span class="dt">data =</span> occupancy_data2,</a>
+<a class="sourceLine" id="cb71-6" title="6">    <span class="dt">constants =</span> occupancy_constants, <span class="dt">inits =</span> <span class="kw">occupancy_inits</span>(),</a>
+<a class="sourceLine" id="cb71-7" title="7">    <span class="dt">buildDerivs =</span> <span class="ot">TRUE</span>)</a></code></pre></div>
 <pre><code>## Defining model</code></pre>
 <pre><code>## Building model</code></pre>
 <pre><code>## Setting data and initial values</code></pre>
@@ -1521,13 +1524,12 @@ slides > slide {
 </div>
 <div id="comparisons-for-marginalized-version-using-docc_v-2" class="slide section level1">
 <h1>Comparisons for marginalized version using <code>dOcc_v</code></h1>
-<div class="sourceCode" id="cb77"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb77-1" title="1"><span class="kw">library</span>(compareMCMCs)</a>
-<a class="sourceLine" id="cb77-2" title="2">comparisons1_dOcc &lt;-<span class="st"> </span><span class="kw">compareMCMCs</span>(</a>
-<a class="sourceLine" id="cb77-3" title="3">  <span class="kw">list</span>(<span class="dt">model=</span>occ_model_dOcc),</a>
-<a class="sourceLine" id="cb77-4" title="4">  <span class="dt">nimbleMCMCdefs=</span><span class="kw">list</span>(<span class="dt">myslice=</span><span class="st">&#39;confSlice&#39;</span>,<span class="dt">Barker=</span><span class="st">&#39;confBarker&#39;</span>),</a>
-<a class="sourceLine" id="cb77-5" title="5">  <span class="dt">MCMCs=</span><span class="kw">c</span>(<span class="st">&#39;nimble&#39;</span>,<span class="st">&#39;myslice&#39;</span>,<span class="st">&#39;Barker&#39;</span>),</a>
-<a class="sourceLine" id="cb77-6" title="6">  <span class="dt">MCMCcontrol =</span> <span class="kw">list</span>(<span class="dt">niter=</span><span class="dv">20000</span>, <span class="dt">burnin=</span><span class="dv">1000</span>)</a>
-<a class="sourceLine" id="cb77-7" title="7">)</a></code></pre></div>
+<div class="sourceCode" id="cb78"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb78-1" title="1"><span class="kw">library</span>(compareMCMCs)</a>
+<a class="sourceLine" id="cb78-2" title="2"></a>
+<a class="sourceLine" id="cb78-3" title="3">comparisons1_dOcc &lt;-<span class="st"> </span><span class="kw">compareMCMCs</span>(<span class="kw">list</span>(<span class="dt">model =</span> occ_model_dOcc),</a>
+<a class="sourceLine" id="cb78-4" title="4">    <span class="dt">nimbleMCMCdefs =</span> <span class="kw">list</span>(<span class="dt">myslice =</span> <span class="st">&quot;confSlice&quot;</span>, <span class="dt">Barker =</span> <span class="st">&quot;confBarker&quot;</span>),</a>
+<a class="sourceLine" id="cb78-5" title="5">    <span class="dt">MCMCs =</span> <span class="kw">c</span>(<span class="st">&quot;nimble&quot;</span>, <span class="st">&quot;myslice&quot;</span>, <span class="st">&quot;Barker&quot;</span>), <span class="dt">MCMCcontrol =</span> <span class="kw">list</span>(<span class="dt">niter =</span> <span class="dv">20000</span>,</a>
+<a class="sourceLine" id="cb78-6" title="6">        <span class="dt">burnin =</span> <span class="dv">1000</span>))</a></code></pre></div>
 <pre><code>## ===== Monitors =====
 ## thin = 1: alpha1, beta1, mean.p, mean.psi
 ## ===== Samplers =====
@@ -1564,12 +1566,9 @@ slides > slide {
 ## |-------------------------------------------------------|
 ## |-------------|-------------|-------------|-------------|
 ## |-------------------------------------------------------|</code></pre>
-<div class="sourceCode" id="cb81"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb81-1" title="1">comparisons2_dOcc &lt;-<span class="st"> </span><span class="kw">compareMCMCs</span>(</a>
-<a class="sourceLine" id="cb81-2" title="2">  <span class="kw">list</span>(<span class="dt">model=</span>occ_model_dOcc),</a>
-<a class="sourceLine" id="cb81-3" title="3">  <span class="dt">nimbleMCMCdefs=</span><span class="kw">list</span>(<span class="dt">HMC=</span><span class="st">&#39;confHMC&#39;</span>),</a>
-<a class="sourceLine" id="cb81-4" title="4">  <span class="dt">MCMCs=</span><span class="kw">c</span>(<span class="st">&#39;HMC&#39;</span>),</a>
-<a class="sourceLine" id="cb81-5" title="5">  <span class="dt">MCMCcontrol =</span> <span class="kw">list</span>(<span class="dt">niter=</span><span class="dv">2000</span>, <span class="dt">burnin=</span><span class="dv">1000</span>)</a>
-<a class="sourceLine" id="cb81-6" title="6">)</a></code></pre></div>
+<div class="sourceCode" id="cb82"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb82-1" title="1">comparisons2_dOcc &lt;-<span class="st"> </span><span class="kw">compareMCMCs</span>(<span class="kw">list</span>(<span class="dt">model =</span> occ_model_dOcc),</a>
+<a class="sourceLine" id="cb82-2" title="2">    <span class="dt">nimbleMCMCdefs =</span> <span class="kw">list</span>(<span class="dt">HMC =</span> <span class="st">&quot;confHMC&quot;</span>), <span class="dt">MCMCs =</span> <span class="kw">c</span>(<span class="st">&quot;HMC&quot;</span>),</a>
+<a class="sourceLine" id="cb82-3" title="3">    <span class="dt">MCMCcontrol =</span> <span class="kw">list</span>(<span class="dt">niter =</span> <span class="dv">2000</span>, <span class="dt">burnin =</span> <span class="dv">1000</span>))</a></code></pre></div>
 <pre><code>## ===== Monitors =====
 ## thin = 1: alpha1, beta1, mean.p, mean.psi
 ## ===== Samplers =====
@@ -1591,19 +1590,21 @@ slides > slide {
 ## |-------------|-------------|-------------|-------------|
 ## |-------------------------------------------------------|
 ##   [Note] NUTS sampler (nodes: mean.p, alpha1, mean.psi, beta1) encountered 7 divergent paths.</code></pre>
-<div class="sourceCode" id="cb85"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb85-1" title="1">comparisons_dOcc &lt;-<span class="st"> </span><span class="kw">c</span>(comparisons1_dOcc, comparisons2_dOcc)</a></code></pre></div>
+<div class="sourceCode" id="cb86"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb86-1" title="1">comparisons_dOcc &lt;-<span class="st"> </span><span class="kw">c</span>(comparisons1_dOcc, comparisons2_dOcc)</a></code></pre></div>
 </div>
 <div id="comparisons-for-marginalized-version-using-docc_v-3" class="slide section level1">
 <h1>Comparisons for marginalized version using <code>dOcc_v</code></h1>
-<div class="sourceCode" id="cb86"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb86-1" title="1">comparisons_dOcc &lt;-<span class="st"> </span><span class="kw">c</span>(comparisons1_dOcc, comparisons2_dOcc)</a>
-<a class="sourceLine" id="cb86-2" title="2"><span class="kw">make_MCMC_comparison_pages</span>(comparisons_dOcc, <span class="dt">dir=</span><span class="st">&quot;MCMC_comparisons_occ_dOcc&quot;</span>)</a></code></pre></div>
-<p>Comparison results that come with these slides are <a href="MCMC_comparisons_occ_dOcc_orig/model.html">here</a></p>
-<p>Comparison results if you ran the code yourself are <a href="MCMC_comparisons_occ_dOcc/model.html">here</a>.</p>
+<pre><code>## Loading required namespace: xtable</code></pre>
+<div class="sourceCode" id="cb88"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb88-1" title="1">comparisons_dOcc &lt;-<span class="st"> </span><span class="kw">c</span>(comparisons1_dOcc, comparisons2_dOcc)</a>
+<a class="sourceLine" id="cb88-2" title="2"></a>
+<a class="sourceLine" id="cb88-3" title="3"><span class="kw">make_MCMC_comparison_pages</span>(comparisons_dOcc, <span class="dt">dir =</span> <span class="st">&quot;MCMC_comparisons_occ_dOcc&quot;</span>)</a></code></pre></div>
+<p>Comparison results that come with these slides are <a href="MCMC_comparisons_occ_dOcc_orig/model.html" target="_blank" style="color: blue">here</a></p>
+<p>Comparison results if you ran the code yourself are <a href="MCMC_comparisons_occ_dOcc/model.html" target="_blank" style="color: blue">here</a></p>
 </div>
 <div id="some-strategies-for-improving-mcmc" class="slide section level1">
 <h1>Some strategies for improving MCMC</h1>
 <ul>
-<li>Customize sampler choices. E.g.,
+<li>Customize sampler choices, for example:
 <ul>
 <li>Try sampling standard deviations on a log scale</li>
 <li>Try slice samplers instead of Metropolis-Hastings</li>
@@ -1616,28 +1617,13 @@ slides > slide {
 <li>Try centered versus non-centered random effects parameterizations (or use <code>uncentered</code> sampler)</li>
 <li>Rotate coordinates to reduce posterior correlation</li>
 </ul></li>
-<li>Rewrite the model. E.g.,
+<li>Reformulate the model:
 <ul>
 <li>Rewrite the model to reduce dependencies</li>
 <li>Vectorize declarations if it will computational efficiency</li>
 <li>Marginalize to remove parameters (latent states)</li>
 </ul></li>
 <li>(Advanced) Write new samplers that take advantage of particular model structures</li>
-</ul>
-</div>
-<div id="sampler-choices" class="slide section level1">
-<h1>Sampler choices</h1>
-<p>Sampler choices:</p>
-<ul>
-<li>Sampling standard deviations on the log scale can help, especially when there is posterior support near 0.</li>
-<li>Slice sampling can help mix a parameter at some computational cost.</li>
-<li>Hamiltonian Monte Carlo (HMC) can help mix blocks of parameters (often all parameters at once) but at heavy computational cost.</li>
-<li>Blocking can help when parameters are correlated <em>given other parameters</em>.
-<ul>
-<li>If parameters are <em>marginally correlated</em> but <em>conditionally independent</em>, blocking will not help.</li>
-<li>This occurs if parameters are marginally correlated only because they both depend on something else.</li>
-</ul></li>
-<li>Model-specific understanding can yield good sampling strategies.</li>
 </ul>
 </div>
 <div id="centering-covariates-or-random-effects" class="slide section level1">
@@ -1657,6 +1643,21 @@ slides > slide {
 <li>Theory shows either parameterization can be better, depending on the model and data, but with reasonable amount of data, centered is often better.</li>
 <li>However, for HMC, uncentered is generally better!</li>
 </ul></li>
+</ul>
+</div>
+<div id="sampler-choices" class="slide section level1">
+<h1>Sampler choices</h1>
+<p>Sampler choices:</p>
+<ul>
+<li>Sampling standard deviations on the log scale can help, especially when there is posterior support near 0.</li>
+<li>Slice sampling can help mix a parameter at some computational cost.</li>
+<li>Hamiltonian Monte Carlo (HMC) can help mix blocks of parameters (often all parameters at once) but at heavy computational cost.</li>
+<li>Blocking can help when parameters are correlated <em>given other parameters</em>.
+<ul>
+<li>If parameters are <em>marginally correlated</em> but <em>conditionally independent</em>, blocking will not help.</li>
+<li>This occurs if parameters are marginally correlated only because they both depend on something else.</li>
+</ul></li>
+<li>Model-specific understanding can yield good sampling strategies.</li>
 </ul>
 </div>
 
