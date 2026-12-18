@@ -167,6 +167,12 @@ approx <- buildNestedApprox(model = m,
 capprox <- compileNimble(approx, project = m)
 ```
 
+## Steps to find the Posterior
+
+1. Find posterior mode of the parameters using Laplace (or AGHQ) to marginalize over the latent nodes.
+2. Use an *integration-free* method analogous to that of INLA to quickly approximate the marginal posterior distribution of each parameter.
+3. Calculate the posterior density of the parameters across the parameter quadrature grid (the default grid uses the CCD (central composite design) approach when the number of parameters is greater than two). In addition, a quadrature-based marginal log likelihood is produced based on this computation.
+4. Sample from the joint posterior of the `latentNodes` using a mixture of multivariate normal distributions with mean, covariance, and weights obtained at each grid point in the parameter quadrature grid.
 
 ## Inference on Hyperparameters
 
@@ -176,16 +182,21 @@ $$
 [\boldsymbol{\theta}|\mathbf{y}]_{LA} \approx \frac{[\boldsymbol{\theta}, \mathbf{y},\widehat{\boldsymbol{\beta}}]}{[\widehat{\boldsymbol{\beta}}|\boldsymbol{\theta}, \mathbf{y}]_G}
 $$
 
-- Option 1: Adaptive Quadrature
+- Option 1: Fast 'integration free' using asymmetric multivariate normal distribution to approximate the posterior density
+
+\begin{align}
+\boldsymbol{\theta} | \mathbf{y} & \dot\sim \text{Skew Normal}(\widehat{\boldsymbol{\theta}}, \Sigma_\widehat{\boldsymbol{\theta}})\\
+\theta_j | \mathbf{y} & \dot\sim \int \cdots \int [\boldsymbol{\theta} | \mathbf{y}]_{SN} d\boldsymbol{\theta}^{-j}
+\end{align}
+
+- Option 2: Adaptive Quadrature for higher accuracy. Choose between AGHQ, CCD, sparse AGHQ, or a user-provided quadrature rule. A spline is used for computations with the univariate density.
 
 $$
   [\theta_j|\mathbf{y}]^* \approx \sum_i w_i[\theta_j, \boldsymbol{\theta}_i^{-j}|\mathbf{y}]_{LA}
 $$
 
-- Option 2: INLA Like
 
-\begin{align}
-\boldsymbol{\theta} | \mathbf{y} & \dot\sim \text{Skew Normal}(\widehat{\boldsymbol{\theta}}, \Sigma_\widehat{\boldsymbol{\theta}})\\
-\theta_j | \mathbf{y} & \dot\sim \int [\boldsymbol{\theta} | \mathbf{y}]_{SN} d\boldsymbol{\theta}^{-j}
-\end{align}
+## Inference on Latent Nodes
+
+
 
