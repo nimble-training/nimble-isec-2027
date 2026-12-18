@@ -1,0 +1,191 @@
+---
+title: "Approximate Posteriors" 
+subtitle: "NIMBLE 2027 ISEC Workshop"
+author: "NIMBLE Development Team"
+date: "January 2027"
+format:
+  html:
+    theme: cosmo
+    css: ../styles.css
+    toc: true
+    code-copy: true
+    code-block-background: true
+    code-fold: show
+    code-tools: true
+execute:
+  freeze: auto
+---
+<style>
+slides > slide {
+  overflow-x: auto !important;
+  overflow-y: auto !important;
+}
+</style>
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE,
+                      cache = TRUE,
+                      tidy.opts = list(width.cutoff = 60),
+                      tidy = TRUE)
+library(nimble) 
+has_nimbleEcology <- require(nimbleEcology) 
+has_compareMCMCs <- require(nimbleQuad) 
+if(!has_nimbleEcology) 
+  message("This module will use nimbleEcology, which you don't have installed.") 
+if(!has_compareMCMCs) 
+  message("This module will use nimbleQuad, which you don't have installed.")
+options(width = 120)
+```
+
+# What Is nimbleQuad?
+
+- Provides quadrature-based inference methods that use Laplace and Adaptive Gauss-Hermite Quadrature (AGHQ) approximation. 
+- Extension of NIMBLE
+- Quadrature for Maximum Likelihood with random effects
+- Approximate posterior estimation
+  - Integrated Nested Laplace Approximation (INLA)
+  - Adaptive Quadrature in Bayesian Inference (aghq)
+- Custom model definitions
+- Fast alternative to MCMC
+
+## Example Dataset
+
+- Put example here.
+- 
+
+## Model Definition
+
+- Mathematical definition of the model to then lean on for describing Laplace.
+
+## Model Code
+
+- Here we put in the nimble model code.
+- Note building derivs etc.
+
+
+## Laplace Approximation 
+
+- $[\mathbf{y}] \approx \frac{[\mathbf{y},\widehat{\mathbf{u}}]}{[\widehat{\mathbf{u}}|\mathbf{y}]_G}$
+
+- Requires:
+  * a smooth single peak to the distribution
+  * fast + accurate gradient/hessian computation
+  
+- If highly skewed then less accurate
+
+- In theory, With more data the likelihood becomes smoother and has a sharp peak.
+
+- Steps are
+  * Maximize $f(\textbf{x}, \textbf{u})$ with respect to the random effects, $\textbf{u}$, with fixed parameter values of $\boldsymbol{\theta}$
+  * Compute Hessian and return approximate marginal likelihood
+  
+  
+## Laplace in NIMBLE
+
+- In NIMBLE, an LA algorithm can be built using **`buildLaplace`** as follows:
+
+```{r}
+#| eval: false
+
+laplace <- buildLaplace(model, # model object, the only compulsory input
+                        paramNodes, # top-level stochastic nodes
+                        randomEffectsNodes, # latent variables
+                        calcNodes, # random effects and dependencies + necessary deterministic nodes
+                        calcNodesOther, # data nodes depending only on params, i.e. y*
+                        control = list() # Additional settings, e.g. inner optimiser, checking, Laplace split etc
+                        )
+```
+
+- Compile the algorithm:
+
+```{r}
+#| eval: false
+
+Claplace <- compileNimble(laplace, project = model)
+```
+
+- Run it:
+
+```{r}
+#| eval: false
+
+res <- runLaplace(laplace, # Laplace algorithm
+                  pStart,  # Start value for MLE
+                  method = "BFGS",               # Outer optimisation method
+                  originalScale = TRUE,          # Scale of MLE results: original or transformed (unconstrained)
+                  randomEffectsStdError = TRUE,  # Return std. error of random effects?
+                  jointCovariance = FALSE        # Return joint covariance matrix of params and random effects?
+                  )
+```
+
+## Laplace approximation in NIMBLE
+
+- Input nodes (except for model code) for Laplace, if not provided or only partially provided, will be decided by **`setupMargNodes`**; see `help("setupMargNodes")`.
+
+- The automatic decision process should be correct in most cases, but not always. For example, for state-space models the initial state will be treated as a parameter, not a random effect. Need to provide the arguments manually.
+
+- One useful feature is the split of Laplace approximation (set `control = list(split = TRUE)` for `buildLaplace` or `split = TRUE` for `setupMargNodes`).
+
+- For easier (better?) optimisation (both inner and outer), we apply automatic transformations to constrained parameter and/or random effects nodes; see `help("parameterTransform")`. 
+
+- A very recent feature is that `nimOptim` can incorporate additional optimisation methods (e.g. those in `nlminb`). For Laplace, set the inner optimiser using `control = list(innerOptimMethod = "nlminb")` in `buildLaplace`.
+
+## Laplace Example
+
+- Fit MLE here
+
+## Laplace Example cont
+
+- Some reporting etc...
+
+## Finding the Posterior Mode
+
+- Some basic showing about finding mode and estimating like INLA EB.
+
+## Approximating the Posterior
+
+- We have data, $\mathbf{y}$, latent nodes (fixed and random) $\boldsymbol{\beta}$, and hyperparameters $\boldsymbol{\theta}$.
+
+- Estimate posterior of hyperparameters, $\boldsymbol{\theta}$,
+
+$$
+  [\theta_j|\mathbf{y}] = \int \cdots \int [\boldsymbol{\theta}, \boldsymbol{\beta}|\mathbf{y}]d\boldsymbol{\beta}\boldsymbol{\theta}^{-j}.
+$$
+- Estimate posterior of latent nodes, $\boldsymbol{\beta}$,
+
+$$
+  [\beta_j|\mathbf{y}] = \int \cdots \int [\boldsymbol{\theta}, \boldsymbol{\beta}|\mathbf{y}]d\boldsymbol{\theta}\boldsymbol{\beta}^{-j}.
+$$
+## Nested Approx in NIMBLE
+
+```{r}
+#| eval: false
+
+approx <- buildNestedApprox(model = m, 
+                            paramNodes = c('p', 'tau_re'), 
+                            latentNodes = c('beta', 're'))
+capprox <- compileNimble(approx, project = m)
+```
+
+
+## Inference on Hyperparameters
+
+1. Marginalize latent nodes with Laplace,
+
+$$
+[\boldsymbol{\theta}|\mathbf{y}]_{LA} \approx \frac{[\boldsymbol{\theta}, \mathbf{y},\widehat{\boldsymbol{\beta}}]}{[\widehat{\boldsymbol{\beta}}|\boldsymbol{\theta}, \mathbf{y}]_G}
+$$
+
+- Option 1: Adaptive Quadrature
+
+$$
+  [\theta_j|\mathbf{y}]^* \approx \sum_i w_i[\theta_j, \boldsymbol{\theta}_i^{-j}|\mathbf{y}]_{LA}
+$$
+
+- Option 2: INLA Like
+
+\begin{align}
+\boldsymbol{\theta} | \mathbf{y} & \dot\sim \text{Skew Normal}(\widehat{\boldsymbol{\theta}}, \Sigma_\widehat{\boldsymbol{\theta}})\\
+\theta_j | \mathbf{y} & \dot\sim \int [\boldsymbol{\theta} | \mathbf{y}]_{SN} d\boldsymbol{\theta}^{-j}
+\end{align}
+
