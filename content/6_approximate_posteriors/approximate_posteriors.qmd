@@ -27,13 +27,12 @@ knitr::opts_chunk$set(echo = TRUE,
                       cache = TRUE,
                       tidy.opts = list(width.cutoff = 60),
                       tidy = TRUE)
-library(nimble) 
-has_nimbleEcology <- require(nimbleEcology) 
-has_compareMCMCs <- require(nimbleQuad) 
-if(!has_nimbleEcology) 
-  message("This module will use nimbleEcology, which you don't have installed.") 
-if(!has_compareMCMCs) 
-  message("This module will use nimbleQuad, which you don't have installed.")
+library(nimble)
+packs <- c("nimbleEcology", "nimbleQuad", "ggplot2", "dplyr", "tidyr")
+for( i in seq_along(packs) ){
+  pack <- suppressWarnings(require(packs[i], character.only = TRUE, quietly = TRUE))
+  if(!pack) message(paste("This module will use", packs[i], "which you don't have installed."))
+}
 options(width = 120)
 ```
 
@@ -48,24 +47,162 @@ options(width = 120)
 - Custom model definitions
 - Fast alternative to MCMC
 
-## Example Dataset
+# Example: Trout Removal Study
 
-- Put example here.
-- 
+- Removal study of trout to test restoration impact on the Pamehac Brook in Newfoundland, Canada [Scruton et al. (1998)](https://doi.org/10.1002/(SICI)1099-0755(199801/02)8:1%3C145::AID-AQC257%3E3.0.CO;2-7)
+- Fixed effort electrofishing occurred in 1990, 1991, 1992, 1996, and then more recently in 2016.
+- The first year, 1990 was prior to restoration.
+- Eight stations were sampled, two above the former diversion, and six below.
+- Two species Atlantic Salmon (AS) and Brook Trout (BT).
+- For convenience will just look at 1992.
 
-## Model Definition
+```{r}
+#| echo: true
+#| eval: true
 
-- Mathematical definition of the model to then lean on for describing Laplace.
+catch <- read.csv("../examples/trout/removal_catch.csv") |> filter(!is.na(Station))
 
-## Model Code
+ggplot(data = catch |> filter(Year == 1992, Species %in% c("AS", "BT")), 
+    aes(x = Sweep, y = Catch, colour = factor(Station), shape = Species)) +
+  geom_point() + 
+  geom_line() +
+  theme_bw() +
+  ylab("Catch") + xlab("Sweep") +
+  ggtitle("1992 Electrofishing Survey")
+```
 
-- Here we put in the nimble model code.
-- Note building derivs etc.
+# Example Continued: Trout Removal Study
 
+- Station $s$ is sampled $n$ times from an initial population of $N_s$ for a catch of $\mathbf{C}_s$. For sample $i$,
+
+\[
+  \begin{aligned}
+    C_{si}|N_s & \sim \mbox{Binomial}(N_s - \sum_{k<i} C_{sk}, p_i).
+  \end{aligned}
+\]
+
+- The population size $N_s$ is Poisson distributed with a mean $\lambda$.
+
+\[
+  \begin{aligned}
+    N_s & \sim \mbox{Negative-Binomial}(\lambda)\\
+  \end{aligned}
+\]
+
+- We will assume that Atlantic salmon and Brook trout share some information about catchability at each station using a random effect and a term for species specific detectability.
+
+# Example Continued: Trout Removal Study
+
+- Let's start with a custom NIMBLE function for writing a depletion distribution.
+- Note that for the Poisson model, we have an easy formulation of the marginal over the latent $N_s$.
+- But we might want a negative-binomial assumption for population size.
+
+```{r}
+## Note that integers don't get AD.
+ddepletion <- nimbleFunction(
+  # setup = function(){},
+  run = function(x = double(1), p = double(), lambda = double(), log = logical(0, default = FALSE)){
+    
+    loglik <- 0.0
+    for(i in 1:length(x))
+      loglik <- loglik + dpois(x[i], lambda*p*(1-p)^(i-1), log = TRUE)
+    returnType(double())
+    if(log) 
+      return(loglik)
+    else 
+      return(exp(loglik))
+  },
+  buildDerivs = list(run = list(ignore = "i"))
+)
+## Test to make sure it compiles and then remove setup.
+# dtest <- ddepletion()
+# dtest$run(c(5,3,1), c(0.2), 15)
+# ctest <- compileNimble(dtest)
+# ctest$run(c(5,3,1), c(0.2), 15)
+
+ddepletion(x = c(5,3,1), p =  c(0.2), lambda = 15)
+```
+
+
+# Model code
+
+```{r}
+#| eval: false
+
+model_code <- nimbleCode({
+  sdre ~ dunif(0, 10)
+  for(i in 1:2){
+    shape[i] ~ dgamma(0.1, 0.1)
+    mu[i] ~ dgamma(0.1,0.1)
+    b0[i] ~ dnorm(0, sd = 3)
+  }
+
+  for( s in 1:nstation ){
+    re[s] ~ dnorm(0, sd = sdre) # non-centered parameterization
+    ## Random effect to impose the negative binomial.
+    lambda[s,1] ~ dgamma(shape = shape[1], rate = shape[1]/mu[1])
+    lambda[s,2] ~ dgamma(shape = shape[2], rate = shape[2]/mu[2])
+  }
+  
+  for( i in 1:nobs ){
+    logit(p[i]) <- b0[spp[i]] + re[station[i]]
+    caught[i,1:3] ~ ddepletion(p = p[i], lambda = lambda[station[i], spp[i]])
+  }
+})
+
+## Put data in wide format:
+dat92_wide <- catch |> 
+  filter(Year == 1992, Species %in% c("AS", "BT")) |>
+  pivot_wider(id_cols = c(Species, Site, Station, Year), values_from = Catch, names_from = Sweep)
+caught <- do.call('cbind', dat92_wide[, c("1", "2", "3")])
+ncaught <- t(apply(caught, 1, FUN = cumsum)) - caught
+
+data <- list(caught = caught)
+
+constants <- list(nobs = nrow(dat92_wide), 
+                  nstation = length(unique(dat92_wide$Station)), 
+                  station = dat92_wide$Station, spp = as.numeric(factor(dat92_wide$Species)))
+
+inits <- function(){
+  list(mu = c(60, 40), shape = c(1, 1), b0 = rnorm(2,0,1), 
+       re = rnorm(constants$nstation, 0, 1), sdre = runif(1,0.5,2))
+}
+
+deregisterDistributions("ddepletion") ## Reset it for good practice if we update it.
+Rmodel <- nimbleModel(model_code, 
+  data = data, 
+  constants = constants, 
+  inits = inits(), 
+  buildDerivs = TRUE)
+
+Cmodel <- compileNimble(Rmodel)
+```
+
+## HMC for comparison
+
+```{r}
+#| eval: false
+
+library(nimbleHMC)
+conf <- configureMCMC(Rmodel)
+conf$removeSamplers()
+paramNodes <- Rmodel$getNodeNames(stochOnly = TRUE, includeData = FALSE)
+conf$addSampler(target = paramNodes, type = 'NUTS')
+conf$printSamplers()
+## Can also use: Rmcmc <- buildHMC(Rmodel)
+
+Rmcmc <- buildMCMC(conf)
+Cmcmc <- compileNimble(Rmcmc, project = Rmodel)
+## Note this is slow but we also don't need very many samples. See 
+samples <- runMCMC(Cmcmc, niter = 1000, nburnin = 200, nchains = 3, 
+                   inits = inits(), samplesAsCodaMCMC = TRUE)
+```
 
 ## Laplace Approximation 
 
-- $[\mathbf{y}] \approx \frac{[\mathbf{y},\widehat{\mathbf{u}}]}{[\widehat{\mathbf{u}}|\mathbf{y}]_G}$
+- Goal is to marginalize the random effects $\mathbf{u}$ and find MLE of fixed effects.
+
+- $[\mathbf{C}] \approx \frac{[\mathbf{C},\widehat{\mathbf{u}}]}{[\widehat{\mathbf{u}}|\mathbf{C}]_G}$
 
 - Requires:
   * a smooth single peak to the distribution
@@ -76,48 +213,9 @@ options(width = 120)
 - In theory, With more data the likelihood becomes smoother and has a sharp peak.
 
 - Steps are
-  * Maximize $f(\textbf{x}, \textbf{u})$ with respect to the random effects, $\textbf{u}$, with fixed parameter values of $\boldsymbol{\theta}$
+  * Maximize $f(\textbf{C}, \textbf{u})$ with respect to the random effects, $\textbf{u}$, with fixed parameter values of $\boldsymbol{\theta}$
   * Compute Hessian and return approximate marginal likelihood
   
-  
-## Laplace in NIMBLE
-
-- In NIMBLE, an LA algorithm can be built using **`buildLaplace`** as follows:
-
-```{r}
-#| eval: false
-
-laplace <- buildLaplace(model, # model object, the only compulsory input
-                        paramNodes, # top-level stochastic nodes
-                        randomEffectsNodes, # latent variables
-                        calcNodes, # random effects and dependencies + necessary deterministic nodes
-                        calcNodesOther, # data nodes depending only on params, i.e. y*
-                        control = list() # Additional settings, e.g. inner optimiser, checking, Laplace split etc
-                        )
-```
-
-- Compile the algorithm:
-
-```{r}
-#| eval: false
-
-Claplace <- compileNimble(laplace, project = model)
-```
-
-- Run it:
-
-```{r}
-#| eval: false
-
-res <- runLaplace(laplace, # Laplace algorithm
-                  pStart,  # Start value for MLE
-                  method = "BFGS",               # Outer optimisation method
-                  originalScale = TRUE,          # Scale of MLE results: original or transformed (unconstrained)
-                  randomEffectsStdError = TRUE,  # Return std. error of random effects?
-                  jointCovariance = FALSE        # Return joint covariance matrix of params and random effects?
-                  )
-```
-
 ## Laplace approximation in NIMBLE
 
 - Input nodes (except for model code) for Laplace, if not provided or only partially provided, will be decided by **`setupMargNodes`**; see `help("setupMargNodes")`.
@@ -130,41 +228,71 @@ res <- runLaplace(laplace, # Laplace algorithm
 
 - A very recent feature is that `nimOptim` can incorporate additional optimisation methods (e.g. those in `nlminb`). For Laplace, set the inner optimiser using `control = list(innerOptimMethod = "nlminb")` in `buildLaplace`.
 
-## Laplace Example
+```{r}
+#| eval: false
 
-- Fit MLE here
+laplace <- buildLaplace(Rmodel, # model object, the only compulsory input
+                        paramNodes, # top-level stochastic nodes
+                        randomEffectsNodes, # latent variables
+                        calcNodes, # random effects and dependencies + necessary deterministic nodes
+                        calcNodesOther, # data nodes depending only on params, i.e. y*
+                        control = list() # Additional settings, e.g. inner optimiser, checking, Laplace split etc
+                        )
+```
 
-## Laplace Example cont
+## Running Laplace:
 
-- Some reporting etc...
+- Compile the algorithm:
 
-## Finding the Posterior Mode
+```{r}
+#| eval: false
+laplace <- buildLaplace(Rmodel)
+Claplace <- compileNimble(laplace)
+```
 
-- Some basic showing about finding mode and estimating like INLA EB.
+- Option 1: Find MLE directly:
+
+```{r}
+#| eval:false
+
+fit <- Claplace$findMLE()
+fit_summary <- Claplace$summary(fit)
+
+## Find the posterior mode:
+fit_map <- Claplace$findMAP()
+fit_summary_map <- Claplace$summary(fit_map)
+```
+
+- Option 2: Find the MLE in a single step (wrapper)
+
+```{r}
+#| eval: false
+nimble_fit <- runLaplace(Claplace)
+```
 
 ## Approximating the Posterior
 
-- We have data, $\mathbf{y}$, latent nodes (fixed and random) $\boldsymbol{\beta}$, and hyperparameters $\boldsymbol{\theta}$.
+- We have data, $\mathbf{C}$, latent nodes (fixed and random) $\boldsymbol{\beta}$ = `b0[1:2], re[1:9]`, `lambda[1:9, 1:2]`, and hyperparameters $\boldsymbol{\theta}$ = `sd_re`, `shape`, `mu`.
 
 - Estimate posterior of hyperparameters, $\boldsymbol{\theta}$,
 
 $$
-  [\theta_j|\mathbf{y}] = \int \cdots \int [\boldsymbol{\theta}, \boldsymbol{\beta}|\mathbf{y}]d\boldsymbol{\beta}\boldsymbol{\theta}^{-j}.
+  [\theta_j|\mathbf{C}] = \int \cdots \int [\boldsymbol{\theta}, \boldsymbol{\beta}|\mathbf{C}]d\boldsymbol{\beta}d\boldsymbol{\theta}^{-j}.
 $$
+
 - Estimate posterior of latent nodes, $\boldsymbol{\beta}$,
 
 $$
-  [\beta_j|\mathbf{y}] = \int \cdots \int [\boldsymbol{\theta}, \boldsymbol{\beta}|\mathbf{y}]d\boldsymbol{\theta}\boldsymbol{\beta}^{-j}.
+  [\beta_j|\mathbf{C}] = \int \cdots \int [\boldsymbol{\theta}, \boldsymbol{\beta}|\mathbf{C}]d\boldsymbol{\theta}d\boldsymbol{\beta}^{-j}.
 $$
+
 ## Nested Approx in NIMBLE
 
 ```{r}
 #| eval: false
 
-approx <- buildNestedApprox(model = m, 
-                            paramNodes = c('p', 'tau_re'), 
-                            latentNodes = c('beta', 're'))
-capprox <- compileNimble(approx, project = m)
+approx <- buildNestedApprox(model = Rmodel)
+capprox <- compileNimble(approx, project = Rmodel)
 ```
 
 ## Steps to find the Posterior
