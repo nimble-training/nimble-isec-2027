@@ -28,7 +28,7 @@ knitr::opts_chunk$set(echo = TRUE,
                       tidy.opts = list(width.cutoff = 60),
                       tidy = TRUE)
 library(nimble)
-packs <- c("nimbleEcology", "nimbleQuad", "ggplot2", "dplyr", "tidyr")
+packs <- c("nimbleEcology", "nimbleQuad", "ggplot2", "dplyr", "tidyr", "nimbleHMC")
 for( i in seq_along(packs) ){
   pack <- suppressWarnings(require(packs[i], character.only = TRUE, quietly = TRUE))
   if(!pack) message(paste("This module will use", packs[i], "which you don't have installed."))
@@ -65,8 +65,9 @@ catch <- read.csv("../examples/trout/removal_catch.csv") |> filter(!is.na(Statio
 ggplot(data = catch |> filter(Year == 1992, Species %in% c("AS", "BT")), 
     aes(x = Sweep, y = Catch, colour = factor(Station), shape = Species)) +
   geom_point() + 
-  geom_line() +
+  geom_line(aes(linetype = Species)) +
   theme_bw() +
+  labs(colour = "Station") +
   ylab("Catch") + xlab("Sweep") +
   ggtitle("1992 Electrofishing Survey")
 ```
@@ -81,11 +82,12 @@ ggplot(data = catch |> filter(Year == 1992, Species %in% c("AS", "BT")),
   \end{aligned}
 \]
 
-- The population size $N_s$ is Poisson distributed with a mean $\lambda$.
+- The population size $N_s$ is Negative Binomial distributed, which can be written as a Gamma-Poisson mixture,
 
 \[
   \begin{aligned}
-    N_s & \sim \mbox{Negative-Binomial}(\lambda)\\
+    N_s|\lambda_s & \sim \mbox{Poisson}(\lambda_s)\\
+    \lambda_s & \sim \mbox{gamma}(a, b)
   \end{aligned}
 \]
 
@@ -93,9 +95,16 @@ ggplot(data = catch |> filter(Year == 1992, Species %in% c("AS", "BT")),
 
 # Example Continued: Trout Removal Study
 
-- Let's start with a custom NIMBLE function for writing a depletion distribution.
-- Note that for the Poisson model, we have an easy formulation of the marginal over the latent $N_s$.
-- But we might want a negative-binomial assumption for population size.
+- Write a custom NIMBLE function for a depletion distribution.
+- For the Poisson model, we have an easy formulation of the marginal over the latent $N_s$, conditional on the random effect $\lambda_s$.
+- From thinning, we can write
+
+\[
+  \begin{aligned}  
+  [\mathbf{C}|\lambda_s] & = \sum_{N=0}^\infty [N|\lambda_s][\mathbf{C}_s|N]\\
+  & = \prod_i \mbox{Poisson}(c_{is}; \lambda_s p(1-p)^{(i-1)})
+  \end{aligned}
+\]
 
 ```{r}
 ## Note that integers don't get AD.
@@ -132,14 +141,14 @@ ddepletion(x = c(5,3,1), p =  c(0.2), lambda = 15)
 model_code <- nimbleCode({
   sdre ~ dunif(0, 10)
   for(i in 1:2){
+    b0[i] ~ dnorm(0, sd = 3)
     shape[i] ~ dgamma(0.1, 0.1)
     mu[i] ~ dgamma(0.1,0.1)
-    b0[i] ~ dnorm(0, sd = 3)
   }
 
   for( s in 1:nstation ){
     re[s] ~ dnorm(0, sd = sdre) # non-centered parameterization
-    ## Random effect to impose the negative binomial.
+    ## Random effect for the negative binomial.
     lambda[s,1] ~ dgamma(shape = shape[1], rate = shape[1]/mu[1])
     lambda[s,2] ~ dgamma(shape = shape[2], rate = shape[2]/mu[2])
   }
@@ -161,11 +170,16 @@ data <- list(caught = caught)
 
 constants <- list(nobs = nrow(dat92_wide), 
                   nstation = length(unique(dat92_wide$Station)), 
-                  station = dat92_wide$Station, spp = as.numeric(factor(dat92_wide$Species)))
+                  station = dat92_wide$Station, 
+                  spp = as.numeric(factor(dat92_wide$Species)))
 
 inits <- function(){
-  list(mu = c(60, 40), shape = c(1, 1), b0 = rnorm(2,0,1), 
-       re = rnorm(constants$nstation, 0, 1), sdre = runif(1,0.5,2))
+  list(mu = c(60, 40), shape = c(1, 1), 
+       b0 = rnorm(2,0,1), 
+       lambda = cbind(rgamma(constants$nstation, 60, 1), 
+                      rgamma(constants$nstation, 40, 1)),
+       re = rnorm(constants$nstation, 0, 1), 
+       sdre = runif(1,0.5,2))
 }
 
 deregisterDistributions("ddepletion") ## Reset it for good practice if we update it.
@@ -178,55 +192,42 @@ Rmodel <- nimbleModel(model_code,
 Cmodel <- compileNimble(Rmodel)
 ```
 
-## HMC for comparison
+# HMC for comparison
 
 ```{r}
 #| eval: false
 
 library(nimbleHMC)
-conf <- configureMCMC(Rmodel)
-conf$removeSamplers()
-paramNodes <- Rmodel$getNodeNames(stochOnly = TRUE, includeData = FALSE)
-conf$addSampler(target = paramNodes, type = 'NUTS')
-conf$printSamplers()
-## Can also use: Rmcmc <- buildHMC(Rmodel)
-
+conf <- configureHMC(Rmodel)
+conf$addMonitors(c("b0", "mu", "shape", "sdre", "lambda", "re"))  # Add specific nodes
 Rmcmc <- buildMCMC(conf)
 Cmcmc <- compileNimble(Rmcmc, project = Rmodel)
-## Note this is slow but we also don't need very many samples. See 
-samples <- runMCMC(Cmcmc, niter = 1000, nburnin = 200, nchains = 3, 
-                   inits = inits(), samplesAsCodaMCMC = TRUE)
+samples_hmc <- runMCMC(Cmcmc, niter = 1500, 
+                       nburnin = 500, nchains = 3, 
+                       inits = inits())
+samples_hmc <- do.call("rbind", samples_hmc)
 ```
 
-## Laplace Approximation 
+# Laplace Approximation 
 
-- Goal is to marginalize the random effects $\mathbf{u}$ and find MLE of fixed effects.
+- Goal is to marginalize the random effects $\mathbf{u}$ = `lambda[1:9, 1:2]` and `re[1:9]` and find MLE of fixed effects.
 
 - $[\mathbf{C}] \approx \frac{[\mathbf{C},\widehat{\mathbf{u}}]}{[\widehat{\mathbf{u}}|\mathbf{C}]_G}$
 
 - Requires:
-  * a smooth single peak to the distribution
-  * fast + accurate gradient/hessian computation
+  * a smooth single peak to the distribution.
+  * fast + accurate gradient/hessian computation.
   
-- If highly skewed then less accurate
+- If highly skewed then less accurate.
 
-- In theory, With more data the likelihood becomes smoother and has a sharp peak.
+- In theory, more data makes the likelihood becomes smoother and sharper.
 
 - Steps are
-  * Maximize $f(\textbf{C}, \textbf{u})$ with respect to the random effects, $\textbf{u}$, with fixed parameter values of $\boldsymbol{\theta}$
-  * Compute Hessian and return approximate marginal likelihood
+  * Maximize $[\mathbf{C}, \mathbf{u}]$ with respect to the random effects, $\mathbf{u}$, with fixed parameter values of $\boldsymbol{\theta}$.
+  * Compute Hessian and return approximate marginal likelihood.
   
-## Laplace approximation in NIMBLE
+# Laplace approximation in NIMBLE
 
-- Input nodes (except for model code) for Laplace, if not provided or only partially provided, will be decided by **`setupMargNodes`**; see `help("setupMargNodes")`.
-
-- The automatic decision process should be correct in most cases, but not always. For example, for state-space models the initial state will be treated as a parameter, not a random effect. Need to provide the arguments manually.
-
-- One useful feature is the split of Laplace approximation (set `control = list(split = TRUE)` for `buildLaplace` or `split = TRUE` for `setupMargNodes`).
-
-- For easier (better?) optimisation (both inner and outer), we apply automatic transformations to constrained parameter and/or random effects nodes; see `help("parameterTransform")`. 
-
-- A very recent feature is that `nimOptim` can incorporate additional optimisation methods (e.g. those in `nlminb`). For Laplace, set the inner optimiser using `control = list(innerOptimMethod = "nlminb")` in `buildLaplace`.
 
 ```{r}
 #| eval: false
@@ -240,7 +241,17 @@ laplace <- buildLaplace(Rmodel, # model object, the only compulsory input
                         )
 ```
 
-## Running Laplace:
+- Input nodes if not provided or only partially provided, will be decided by **`setupMargNodes`**; see `help("setupMargNodes")`.
+
+- The automatic decision process should be correct in most cases. Should check and can provide the arguments manually.
+
+- One useful feature is the split of Laplace approximation (set `control = list(split = TRUE)` for `buildLaplace` or `split = TRUE` for `setupMargNodes`).
+
+- For easier (better?) optimisation (both inner and outer), we apply automatic transformations to constrained parameter and/or random effects nodes; see `help("parameterTransform")`. 
+
+- `nimOptim` can incorporate additional optimisation methods (e.g. those in `nlminb`). For Laplace, set the inner optimiser using `control = list(innerOptimMethod = "nlminb")` in `buildLaplace`.
+
+# Running Laplace:
 
 - Compile the algorithm:
 
@@ -250,27 +261,33 @@ laplace <- buildLaplace(Rmodel)
 Claplace <- compileNimble(laplace)
 ```
 
-- Option 1: Find MLE directly:
+- Option 1: Find MLE and covariance manually:
 
 ```{r}
 #| eval:false
 
 fit <- Claplace$findMLE()
-fit_summary <- Claplace$summary(fit)
-
-## Find the posterior mode:
-fit_map <- Claplace$findMAP()
-fit_summary_map <- Claplace$summary(fit_map)
+fit_summary <- summaryLaplace(Claplace, fit)
 ```
 
-- Option 2: Find the MLE in a single step (wrapper)
+- Option 2: Find the MLE and covariance in a single step (wrapper)
 
 ```{r}
 #| eval: false
 nimble_fit <- runLaplace(Claplace)
 ```
 
+- Can also find the posterior mode (Empirical Bayes in `INLA`):
+
+```{r}
+## Find the posterior mode:
+fit_map <- Claplace$findMAP()
+fit_summary_map <- summaryLaplace(Claplace, fit_map)
+```
+
 ## Approximating the Posterior
+
+- Can we do better about the shape of the posterior than assuming symmetry?
 
 - We have data, $\mathbf{C}$, latent nodes (fixed and random) $\boldsymbol{\beta}$ = `b0[1:2], re[1:9]`, `lambda[1:9, 1:2]`, and hyperparameters $\boldsymbol{\theta}$ = `sd_re`, `shape`, `mu`.
 
@@ -286,23 +303,50 @@ $$
   [\beta_j|\mathbf{C}] = \int \cdots \int [\boldsymbol{\theta}, \boldsymbol{\beta}|\mathbf{C}]d\boldsymbol{\theta}d\boldsymbol{\beta}^{-j}.
 $$
 
-## Nested Approx in NIMBLE
-
-```{r}
-#| eval: false
-
-approx <- buildNestedApprox(model = Rmodel)
-capprox <- compileNimble(approx, project = Rmodel)
-```
-
-## Steps to find the Posterior
+# Steps to find the Posterior
 
 1. Find posterior mode of the parameters using Laplace (or AGHQ) to marginalize over the latent nodes.
 2. Use an *integration-free* method analogous to that of INLA to quickly approximate the marginal posterior distribution of each parameter.
 3. Calculate the posterior density of the parameters across the parameter quadrature grid (the default grid uses the CCD (central composite design) approach when the number of parameters is greater than two). In addition, a quadrature-based marginal log likelihood is produced based on this computation.
 4. Sample from the joint posterior of the `latentNodes` using a mixture of multivariate normal distributions with mean, covariance, and weights obtained at each grid point in the parameter quadrature grid.
 
-## Inference on Hyperparameters
+# Different Quadrature Rules
+
+- Laplace is by default used for marginalizing over all latent nodes. Due to high dimension and no other method can handle that currently.
+
+- On the `paramNodes` or hyperparameters, we can choose between versions of adaptive Gauss Hermite Quadrature "AGHQ", a sparse version "AGHQSPARSE", INLA's "CCD", or a "USER" provided quadrature rule.
+
+- The quadrature grid can also be pruned so that some of the more extreme grid combinations are avoided.
+
+- On a 2D grid we can see this as
+
+```{r}
+#| eval: TRUE
+
+paramGrid <- configureQuadGrid(d = 2, levels = 5,
+  quadRule = "AGHQ", 
+  control = list(quadRules = c("AGHQ", "AGHQSPARSE", "CCD")))
+paramGrid$buildGrid(method = "AGHQ")
+nodes_aghq <- paramGrid$nodes()
+
+paramGrid$buildGrid(method = "CCD") ## Can't control number of points.
+nodes_ccd <- paramGrid$nodes()
+
+paramGrid$buildGrid(method = "AGHQSPARSE", nQuad = 3) ## nQuad relates precision not number of points
+nodes_sparse <- paramGrid$nodes()
+
+paramGrid$buildGrid(method = "AGHQ", prune = 0.4, nQuad = 5)
+nodes_prune <- paramGrid$nodes()
+
+plot(nodes_aghq, xlim = c(-5,5), ylim = c(-5,5), pch = 3, xlab = "x[1]", ylab = "x[2]")
+points(nodes_ccd, col = 'red', pch = 4)
+points(nodes_sparse, col = 'blue', pch = 20)
+points(nodes_prune, col = 'black', pch = 5)
+legend("topleft", legend = c("AGHQ", "CCD", "AGHQSPARSE", "AGHQPRUNED"), pch = c(3,4,20, 5), col = c("black", "red", "blue", "black"))
+```
+
+
+# Inference on Hyperparameters
 
 1. Marginalize latent nodes with Laplace,
 
@@ -313,9 +357,11 @@ $$
 - Option 1: Fast 'integration free' using asymmetric multivariate normal distribution to approximate the posterior density
 
 \begin{align}
-\boldsymbol{\theta} | \mathbf{y} & \dot\sim \text{Skew Normal}(\widehat{\boldsymbol{\theta}}, \Sigma_\widehat{\boldsymbol{\theta}})\\
+\boldsymbol{\theta} | \mathbf{y} & \dot\sim \mbox{Skew Normal}(\widehat{\boldsymbol{\theta}}, \Sigma_\widehat{\boldsymbol{\theta}})\\
 \theta_j | \mathbf{y} & \dot\sim \int \cdots \int [\boldsymbol{\theta} | \mathbf{y}]_{SN} d\boldsymbol{\theta}^{-j}
 \end{align}
+
+- Easy to find marginal distribution of multivariate Skew Normal.
 
 - Option 2: Adaptive Quadrature for higher accuracy. Choose between AGHQ, CCD, sparse AGHQ, or a user-provided quadrature rule. A spline is used for computations with the univariate density.
 
@@ -323,8 +369,145 @@ $$
   [\theta_j|\mathbf{y}]^* \approx \sum_i w_i[\theta_j, \boldsymbol{\theta}_i^{-j}|\mathbf{y}]_{LA}
 $$
 
+- Costlier to compute but higher accuracy. Can choose specific parameters for higher accuracy.
+
+- Option 3: Simulate from Skew Normal approximation of param nodes. Convenient for complex data transformations and predictions.
 
 ## Inference on Latent Nodes
 
+- Requires hyperparameter quadrature grid computation.
+
+- Sample from the joint posterior of the latentNodes using a mixture of multivariate normal distributions with mean, covariance, and weights obtained at each grid point in the hyperparameter quadrature grid.
+
+- Matches closely with our assumption that Laplace reasonably approximates the density of the latent nodes for values of the param nodes.
+
+# Nested Approx in NIMBLE
+
+- Very similar setup to `buildLaplace`.
+- Major difference latent nodes are more than random effects (includes `b0` here).
+- `paramNodes` should just be hyperparameters, but fixed effects are valid to add.
+
+```{r}
+#| eval: false
+
+buildNestedApprox(
+  model, 
+  paramNodes, # top-level stochastic nodes
+  latentNodes,# latent variables
+  calcNodes, # random effects and dependencies + necessary
+  calcNodesOther, # data nodes depending only on params, i.e. y*
+  control = list() # Additional settings, e.g. inner optimiser, checking, Laplace split etc
+)
+```
+
+# Running Nested Approx
+
+- Build nested approx object.
+
+```{r}
+#| eval: false
+
+approx <- buildNestedApprox(model = Rmodel, control = list(marginalGridRule = "AGHQSPARSE"))
+capprox <- compileNimble(approx)
+```
+
+- Option 1: Manually run each approximation step (control every step of inference)
+
+```{r}
+#| eval: false
+
+mode <- capprox$findMode()
+param_post_1 <- capprox$calcMarginalParamIntegFree(1)
+## Requires parameter transformations still etc.
+plot(param_post_1[,1], exp(param_post_1[,2]), type = 'l')
+sims <- capprox$simulateLatents(10000)
+```
+
+- Option 2: Wrapper to run each step
+
+```{r}
+result <- runNestedApprox(approx = capprox)
+result
+```
 
 
+# Param Nodes Inference
+
+- Compare param nodes with HMC
+
+```{r}
+#| eval: false
+
+result$plotMarginal("shape[1]", lwd = 2)
+lines(density(samples_hmc[, "shape[1]"]), col = 'red', lwd = 2)
+result$improveParamMarginals(nodes = 'shape[1]', nMarginalGrid = 9)
+result$plotMarginal("shape[1]", lwd = 2, add = TRUE, col = 'blue')  ## Much better.
+```
+
+- Choose a different quadrature method
+  - `nQuad` Number of quadrature points within each.
+  - `nMarginalGrid` Number of quadrature points for the parameter of interest.
+  - `quadRule` Quadrature rule for the marginal ('AGHQ' and 'AGHQSPARSE' currently available).
+  - `prune` Remove quadrature points on the grid that are inefficient through pruning.   
+  - `transform` Choose between 'spectral' or 'cholesky' for transforming quadrature grid to unit grid.
+
+```{r}
+#| eval: false
+
+result$plotMarginal("mu[1]", lwd = 2)
+lines(density(samples_hmc[, "mu[1]"]), col = 'red', lwd = 2)
+result$improveParamMarginals(nodes = 'mu[1]', nQuad = 3, nMarginalGrid = 9, quadRule = "AGHQSPARSE")
+result$plotMarginal("mu[1]", lwd = 2, add = TRUE, col = 'blue') ## Better tails
+```
+
+# Latent Nodes Inference
+
+- Sample along the default grid `CCD`.
+- Requires full computation of the param nodes quadrature grid.
+  - If that hasn't been computed yet it will compute first and may take a minute.
+  - Cannot use "AGHQSPARSE" as this ends up with negative weights making it impossible to sample from the mixture.
+  - Can use "AGHQ" and pruning to reduce computation.
+
+```{r}
+#| eval: false
+
+result$sampleLatents(10000)
+plot(density(result$samples[, "lambda[1, 1]"]), main = "", 
+  xlab = "lambda[1, 1]", lwd = 2)
+lines(density(samples_hmc[, "lambda[1, 1]"]), col = 'red', lwd = 2)
+
+plot(density(result$samples[, "re[1]"]), main = "", 
+  xlab = "re[1]", lwd = 2)
+lines(density(samples_hmc[, "re[1]"]), col = 'red', lwd = 2)
+```
+
+
+# Chris: do we want to add more?
+
+- Show some of the parameter transform and expectation stuff?
+
+- We have example of user provided grid from the vignette as well.
+
+```{r}
+#| eval: false
+
+RmvQuad <- function(levels, d) {
+  out <- mvQuad::createNIGrid(dim=d, type = "GHe", level=levels)
+  cbind(out$weights, out$nodes)
+}
+nimMVQuad <- nimbleRcall(function(levels = double(1), d = double()){}, Rfun = "RmvQuad", returnType = double(2))
+PCA_AGHQ <- nimbleFunction(
+    contains = QUAD_RULE_BASE,
+    name = "quadRule_USER",
+    setup = function() {},
+    run = function() {},
+    methods = list(
+        buildGrid = function(levels = integer(0, default = 0), d = integer(0, default = 1)) {
+            levs <- c(levels,1)
+            output <- nimMVQuad(levels = levs, d = d)
+            returnType(double(2))
+            return(output)
+        }
+    )
+)
+```
