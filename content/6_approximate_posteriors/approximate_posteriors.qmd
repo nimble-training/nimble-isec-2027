@@ -106,7 +106,7 @@ ggplot(data = catch |> filter(Year == 1992, Species %in% c("AS", "BT")),
   \end{aligned}
 \]
 
-```{r}
+```{r, ddepletion}
 ## Note that integers don't get AD.
 ddepletion <- nimbleFunction(
   # setup = function(){},
@@ -135,8 +135,8 @@ ddepletion(x = c(5,3,1), p =  c(0.2), lambda = 15)
 
 # Model code
 
-```{r}
-#| eval: false
+```{r, model}
+#| eval: true
 
 model_code <- nimbleCode({
   sdre ~ dunif(0, 10)
@@ -182,7 +182,7 @@ inits <- function(){
        sdre = runif(1,0.5,2))
 }
 
-deregisterDistributions("ddepletion") ## Reset it for good practice if we update it.
+# deregisterDistributions("ddepletion") ## Reset it for good practice if we update it.
 Rmodel <- nimbleModel(model_code, 
   data = data, 
   constants = constants, 
@@ -194,8 +194,8 @@ Cmodel <- compileNimble(Rmodel)
 
 # HMC for comparison
 
-```{r}
-#| eval: false
+```{r, hmc}
+#| eval: true
 
 library(nimbleHMC)
 conf <- configureHMC(Rmodel)
@@ -255,8 +255,8 @@ laplace <- buildLaplace(Rmodel, # model object, the only compulsory input
 
 - Compile the algorithm:
 
-```{r}
-#| eval: false
+```{r, laplace}
+#| eval: true
 laplace <- buildLaplace(Rmodel)
 Claplace <- compileNimble(laplace)
 ```
@@ -264,7 +264,7 @@ Claplace <- compileNimble(laplace)
 - Option 1: Find MLE and covariance manually:
 
 ```{r}
-#| eval:false
+#| eval: false
 
 fit <- Claplace$findMLE()
 fit_summary <- summaryLaplace(Claplace, fit)
@@ -273,7 +273,7 @@ fit_summary <- summaryLaplace(Claplace, fit)
 - Option 2: Find the MLE and covariance in a single step (wrapper)
 
 ```{r}
-#| eval: false
+#| eval: true
 nimble_fit <- runLaplace(Claplace)
 ```
 
@@ -310,6 +310,8 @@ $$
 3. Calculate the posterior density of the parameters across the parameter quadrature grid (the default grid uses the CCD (central composite design) approach when the number of parameters is greater than two). In addition, a quadrature-based marginal log likelihood is produced based on this computation.
 4. Sample from the joint posterior of the `latentNodes` using a mixture of multivariate normal distributions with mean, covariance, and weights obtained at each grid point in the parameter quadrature grid.
 
+![Nested approx overview](nested-approx-figure2.jpg){fig-alt="Diagram of nested approximation components"}
+
 # Different Quadrature Rules
 
 - Laplace is by default used for marginalizing over all latent nodes. Due to high dimension and no other method can handle that currently.
@@ -320,8 +322,8 @@ $$
 
 - On a 2D grid we can see this as
 
-```{r}
-#| eval: TRUE
+```{r, grid}
+#| eval: true
 
 paramGrid <- configureQuadGrid(d = 2, levels = 5,
   quadRule = "AGHQ", 
@@ -404,10 +406,10 @@ buildNestedApprox(
 
 - Build nested approx object.
 
-```{r}
-#| eval: false
+```{r, nested}
+#| eval: true
 
-approx <- buildNestedApprox(model = Rmodel, control = list(marginalGridRule = "AGHQSPARSE"))
+approx <- buildNestedApprox(model = Rmodel, control = list(marginalGridRule = "AGHQ", marginalGridPrune = 0.4))
 capprox <- compileNimble(approx)
 ```
 
@@ -436,7 +438,7 @@ result
 - Compare param nodes with HMC
 
 ```{r}
-#| eval: false
+#| eval: true
 
 result$plotMarginal("shape[1]", lwd = 2)
 lines(density(samples_hmc[, "shape[1]"]), col = 'red', lwd = 2)
@@ -452,11 +454,11 @@ result$plotMarginal("shape[1]", lwd = 2, add = TRUE, col = 'blue')  ## Much bett
   - `transform` Choose between 'spectral' or 'cholesky' for transforming quadrature grid to unit grid.
 
 ```{r}
-#| eval: false
+#| eval: true
 
 result$plotMarginal("mu[1]", lwd = 2)
 lines(density(samples_hmc[, "mu[1]"]), col = 'red', lwd = 2)
-result$improveParamMarginals(nodes = 'mu[1]', nQuad = 3, nMarginalGrid = 9, quadRule = "AGHQSPARSE")
+result$improveParamMarginals(nodes = 'mu[1]', nQuad = 3, nMarginalGrid = 9, prune = 0)
 result$plotMarginal("mu[1]", lwd = 2, add = TRUE, col = 'blue') ## Better tails
 ```
 
@@ -469,7 +471,7 @@ result$plotMarginal("mu[1]", lwd = 2, add = TRUE, col = 'blue') ## Better tails
   - Can use "AGHQ" and pruning to reduce computation.
 
 ```{r}
-#| eval: false
+#| eval: true
 
 result$sampleLatents(10000)
 plot(density(result$samples[, "lambda[1, 1]"]), main = "", 

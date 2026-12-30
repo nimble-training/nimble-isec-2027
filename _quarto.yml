@@ -6,7 +6,6 @@ website:
   sidebar:
     style: docked
     logo: "nimble-logo-oval-small-clean.png"
-    logo-href: "index.qmd"
     logo-alt: "NIMBLE logo"
     title: "NIMBLE 2027 ISEC Workshop"
     tools:
