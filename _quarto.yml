@@ -25,7 +25,7 @@ website:
         text: "Module 4: Spatial capture-recapture"
       - href: content/5_mcmc/mcmc.qmd
         text: "Module 5: MCMC"
-      - href: content/5_quad/quad.qmd
+      - href: content/6_approximate_posteriors/approximate_posteriors.qmd
         text: "Module 6: Laplace and related approximations"
       - href: content/7_nimble2/nimble2.qmd
         text: "Module 7: Towards NIMBLE 2.0"

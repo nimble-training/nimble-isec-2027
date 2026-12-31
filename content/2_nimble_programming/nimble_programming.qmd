@@ -24,9 +24,8 @@ slides > slide {
 </style>
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE, cache = TRUE)
+knitr::opts_chunk$set(echo = TRUE) # `cache=TRUE` is causing issues with using compiled code
 library(nimble)
-#library(compareMCMCs)
 recalculate <- TRUE
 ```
 
@@ -178,7 +177,7 @@ if(DO_PLOT) {
   plot(function(x) plogis(alpha0 + alpha1*x), -1, 1, add=T, lwd=3, col = "red")
 }
 # Look at the data: occupancy, true presence/absence (z), and measurements (y)
-cbind(psi=round(psi,2), z=z, y1=y[,1], y2=y[,2], y3=y[,3])
+head(cbind(psi=round(psi,2), z=z, y1=y[,1], y2=y[,2], y3=y[,3]))
 
 # Create factors
 time <- matrix(rep(as.character(1:J), M), ncol = J, byrow = TRUE)
@@ -317,37 +316,6 @@ dOcc(y[9,], probOcc = 0.7, probDetect = c(0.5, 0.4, 0.3), log = TRUE)
 * Can use `browser()` in function code.
 * `debug` and `debugonce`.
 
-# (Avoid knitr problem)
-
-Due to an issue with the way `knitr` processes Rmd into these slides, we will redefine `dOcc`.
-
-```{r}
-dOcc <- nimbleFunction(
-  run = function(x = double(1), # argument type declarations
-                 probOcc = double(0),
-                 probDetect = double(1),
-                 len = integer(0, default = 0),
-                 log = logical(0, default = 0)) {
-    if (len != 0) 
-      if (len != length(x))
-        stop("Argument 'len' must match length of data, or be 0.")
-    if (length(x) != length(probDetect))
-      stop("Length of data does not match length of detection vector.")
-    returnType(double(0)) # return type declaration (can be anywhere)
-    logProb_x_given_occupied <- sum(dbinom(x,
-                                           prob = probDetect, 
-                                           size = 1,
-                                           log = TRUE))
-    prob_x_given_unoccupied <- sum(x) == 0
-    prob_x <- exp(logProb_x_given_occupied) * probOcc + 
-      prob_x_given_unoccupied * (1 - probOcc)
-    if (log)
-      return(log(prob_x))
-    return(prob_x)
-  }
-)
-```
-
 
 # Use the uncompiled `dOcc` in an uncompiled model.
 
@@ -427,6 +395,7 @@ We can't use `debug` or `browser()` for compiled versions!
 C_occModel2 <- compileNimble(occModel2)
 ```
 
+
 ```{r, eval=recalculate}
 C_occModel2$calculate()
 C_occModel2$calculate('y[9,]')
@@ -443,9 +412,11 @@ C_occModel2$calculate('y[9,]')
 C_occMCMC2 <- compileNimble(occMCMC2, project = occModel2)
 ```
 
+We'll run this live during the workshop, but there is a strange interaction with knitr that is preventing execution when creating the slides.
+
 ```{r, eval=recalculate}
-#C_occMCMC2$run(niter = 5) # could use runMCMC
-#as.matrix(C_occMCMC2$mvSamples)
+C_occMCMC2$run(niter = 5) # could use runMCMC
+as.matrix(C_occMCMC2$mvSamples)
 ```
 
 
@@ -480,6 +451,7 @@ dist_code <- nimbleCode({
 ```
 
 try
+
 ```{r, eval=recalculate}
 dist_code_vec <- nimbleCode({
   for(i in 1:num_animals) {
@@ -520,7 +492,9 @@ dist_model_alt$calculate()
 dist_model_alt$dist2
 ```
 
-### Careful: Vectorize calculations only when they will always be calculated together during MCMC anyway.  Calculations that stem from the same stochastic node(s) being updated by an MCMC sampler will always be calculated together.  Do not vectorize nodes that stem from different stochastic nodes (unless those are block-sampled).
+::: {.callout-tip title="Take care when vectorizing"}
+Vectorize calculations only when they will always be calculated together during MCMC anyway.  Calculations that stem from the same stochastic node(s) being updated by an MCMC sampler will always be calculated together.  Do not vectorize nodes that stem from different stochastic nodes (unless those are block-sampled).
+:::
 
 # Move calculations into or out of model
 
@@ -560,7 +534,8 @@ foo <- nimbleFunction(
 - R sometimes dynamically treats a one-row or one-column matrix as a vector.
 - `nimbleFuntion` code requires explicit dropping of dimensions.
 
-```
+```{r}
+#| eval: false
 foo <- nimbleFunction(
   run = function(x = double(0), y = double(1), z = double(2)) {
      x <- y             # wrong: scalar <- vector
@@ -655,9 +630,7 @@ calcDeps_occ <- calcDeps(occModel2, c('mean.p','alpha1', 'mean.psi', 'beta1'))
 calcDeps_occ$run()   ## second stage: run code
 ```
 
-# Some notes
-
-We could compiled `calcDeps_occ`.  Then `run` would become a method of a C++ class.
+We could (and usually would) compile `calcDeps_occ`.  Then `run` would become a method of a C++ class.
 
 Notice that:
 
@@ -728,9 +701,9 @@ Plan:
     - puts parameter values into model
     - calculates the likelihood
 
-# A nimbleFunction for the regression model likelihood
+# A nimbleFunction for the occupancy model likelihood
 
-```{r, regr-objective, eval}
+```{r, occ-objective, eval}
 objective <- nimbleFunction(
     setup = function(model, nodes) {
         calcNodes <- model$getDependencies(nodes, self = FALSE)
@@ -754,16 +727,22 @@ One caveat: we haven't dealt carefully with the constraint that the standard dev
 
 # Specializing the nimbleFunction to the model
 
-```{r, regr-specialized}
-cOccModel2 <- compileNimble(occModel2)   # remember to compile model first
+It's safest to rebuild and recompile the model before using additional nimbleFunctions with it.
+
+```{r, occ-specialized}
+occModel2 <- nimbleModel(occCode2,
+                         constants = occupancy_data,
+                         inits = occupancy_inits())
+
+C_occModel2 <- compileNimble(occModel2)  
 
 rObjective <- objective(occModel2, c('mean.p','alpha1', 'mean.psi', 'beta1'))
 cObjective <- compileNimble(rObjective, project = occModel2)
 ```
 
-Now let's try using it. Any thoughts why the warnings occur?
+Now let's try using it. 
 
-```{r, regr-optimize}
+```{r, occ-optimize}
 set.seed(1)
 system.time(optR <- optim(c(0.5, 0, 0.5, 0), rObjective$run, control = list(fnscale = -1)))
 system.time(optC <- optim(c(0.5, 0, 0.5, 0), cObjective$run, control = list(fnscale = -1)))
@@ -771,12 +750,14 @@ optR
 optC
 ```
 
+Why might we have gotten those warnings?
+
 # Using derivatives of a model
 
 It's not all that helpful in this small example, but one can provide a gradient function to `optim` to potentially speed up the optimization . Let's use NIMBLE's AD capability to do this.
 
 
-```{r, regr-objective-grad, eval}
+```{r, occ-objective-grad, eval}
 objective_with_grad <- nimbleFunction(
     setup = function(model, nodes) {
         calcNodes <- model$getDependencies(nodes, self = FALSE)
@@ -809,21 +790,56 @@ objective_with_grad <- nimbleFunction(
 )
 ```
 
+We need to create a version of `dOcc` that has `buildDerivs = TRUE` (not shown).
 
-```{r, regr-specialized-grad}
+```{r}
+#| echo: false
+deregisterDistributions('dOcc')
+
+dOcc <- nimbleFunction(
+  run = function(x = double(1), # argument type declarations
+                 probOcc = double(0),
+                 probDetect = double(1),
+                 len = integer(0, default = 0),
+                 log = logical(0, default = 0)) {
+    if (len != 0) 
+      if (len != length(x))
+        stop("Argument 'len' must match length of data, or be 0.")
+    if (length(x) != length(probDetect))
+      stop("Length of data does not match length of detection vector.")
+    returnType(double(0)) # return type declaration (can be anywhere)
+    logProb_x_given_occupied <- sum(dbinom(x,
+                                           prob = probDetect, 
+                                           size = 1,
+                                           log = TRUE))
+    prob_x_given_unoccupied <- sum(x) == 0
+    prob_x <- exp(logProb_x_given_occupied) * probOcc + 
+      prob_x_given_unoccupied * (1 - probOcc)
+    if (log)
+      return(log(prob_x))
+    return(prob_x)
+  }, buildDerivs = TRUE
+)
+```
+```{r, occ-specialized-grad}
+occModel2 <- nimbleModel(occCode2,
+                         constants = occupancy_data,
+                         inits = occupancy_inits(), buildDerivs = TRUE)
+C_occModel2 <- compileNimble(occModel2) 
+
 rObjective <- objective_with_grad(occModel2, c('mean.p','alpha1', 'mean.psi', 'beta1'))
 cObjective <- compileNimble(rObjective, project = occModel2)
 ```
 
 Now let's try using it. We need to use a derivative-based optimization algorithm such as the BFGS (Newton-like) method rather than a derivative-free method like Nelder-Mead.
 
-```{r, regr-optimize-grad}
+```{r, occ-optimize-grad}
 set.seed(1)
-origWarn <- options()$warn
-options(warn = -1)   ## turn off the warnings to keep the output cleaner
+orig_warn <- options()$warn
+options(warn = -1)   ## Turn off the warnings to keep the output cleaner.
 system.time(optR <- optim(c(.5, 0, .5, 0), rObjective$fun, gr = rObjective$grad,
                  method = "BFGS", control = list(fnscale = -1)))
-options(warn = origWarn)
+options(warn = orig_warn)
 system.time(optC <- optim(c(.5, 0, .5, 0), cObjective$fun, gr = cObjective$grad,
                  method = "BFGS", control = list(fnscale = -1)))
 optR
@@ -832,7 +848,7 @@ optC
 
 So the speed is not any better than without using the gradient, but notice that fewer function evaluations occurred.
 
-Again, we'd want to deal with the constraint on `sigma`. NIMBLE's AD system provides a convenient way to automatically do transformations to unconstrained spaces.
+Again, we'd want to deal with the constraints on `mean.p` and `mean.psi`. NIMBLE's AD system provides a convenient way to automatically do transformations to unconstrained spaces.
 
 
 
