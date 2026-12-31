@@ -2,10 +2,22 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://nimble-training.github.io/nimble-isec-2027/index.html</loc>
-    <lastmod>2026-12-14T19:26:08.469Z</lastmod>
+    <lastmod>2026-12-31T16:56:45.257Z</lastmod>
+  </url>
+  <url>
+    <loc>https://nimble-training.github.io/nimble-isec-2027/content/6_approximate_posteriors/approximate_posteriors.html</loc>
+    <lastmod>2026-12-31T20:50:53.049Z</lastmod>
   </url>
   <url>
     <loc>https://nimble-training.github.io/nimble-isec-2027/content/1_introduction_to_nimble/introduction_to_nimble.html</loc>
-    <lastmod>2026-12-14T19:27:37.839Z</lastmod>
+    <lastmod>2026-12-31T19:00:41.060Z</lastmod>
+  </url>
+  <url>
+    <loc>https://nimble-training.github.io/nimble-isec-2027/content/2_nimble_programming/nimble_programming.html</loc>
+    <lastmod>2026-12-31T20:51:08.826Z</lastmod>
+  </url>
+  <url>
+    <loc>https://nimble-training.github.io/nimble-isec-2027/content/5_improving_mcmc/improving_mcmc.html</loc>
+    <lastmod>2026-12-31T02:00:09.354Z</lastmod>
   </url>
 </urlset>
