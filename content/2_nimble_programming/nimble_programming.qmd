@@ -42,6 +42,43 @@ recalculate <- TRUE
 * WinBUGS/OpenBUGS/JAGS have closed designs.
 * NIMBLE opens up the model language by making it extensible using `nimbleFunction`s.
 
+# User-defined functions and distributions
+
+User-defined **functions** give new deterministic calculations, e.g.
+
+```{r, eval=FALSE}
+nimbleCode({
+  # other code not shown
+  predicted[i] <- my_function(params[i, 1:p])
+  # other code not shown
+})
+```
+
+User-defined **distributions** return a log probability (density), e.g.
+
+```{r, eval=FALSE}
+nimbleCode({
+  # other code not shown
+  y[i] ~ dmy_distribution(param[i], theta[i])
+  # other code not shown
+})
+```
+
+# User-defined distributions: motivation
+
+#### Why write a user-defined distribution?
+
+ - marginalize over parts of the model (e.g., latent states) for improved efficiency
+ - use distributions that NIMBLE does not provide (e.g., Pareto, beta-binomial, etc.)
+ - non-standard data formats (e.g., sparse data representations)
+
+#### How do I write a user-defined distribution?
+
+- A `nimbleFunction` is defined by providing an R function as an argument.
+- The `nimbleFunction` can be compiled if it is limited to basic math, distributions, for loops, if-then-else, and a few other basics.
+- "compiled" means that nimble will generate C++, compile that, and make it available for use from R.
+- nimbleFunctions can call out to arbitrary R or C/C++ code that you write for full customizability (`nimbleRcall`, `nimbleExternalCall`).
+
 # Custom (user-defined) distributions: marginalize
 
 * For an occupancy model, we can calculate the marginal probability of a detection history easily.
@@ -473,7 +510,7 @@ calcDistances <- nimbleFunction(
 dist_model_alt <- nimbleModel(
   nimbleCode({
     for(i in 1:num_animals) {
-      dist2[i, 1:num_detectors] <- calcDistances(sxy[i, 1:2], detector_xy[1:num_detectors, 1:2]) #  You  write calcDistances as a nimbleFunction
+      dist2[i, 1:num_detectors] <- calcDistances(sxy[i, 1:2], detector_xy[1:num_detectors, 1:2]) #  You write calcDistances as a nimbleFunction
     }}),
   constants = list(num_animals = 2, num_detectors = 3)
 )
@@ -492,6 +529,66 @@ dist_model_alt$dist2
 * Vectorizing results in one vector node in place of multiple scalar nodes.
 * Multiple intermediate steps that are fast to compute can be moved out of a model into a `nimbleFunction`, reducing the size of the model.
 * Costly calculations can be kept in the model to benefit from caching.
+
+
+# More about types in `nimbleFunction`s
+
+- "type" means dimensionality (scalar, vector, matrix, 3D array, etc.) and element type (double, integer, logical).
+- (You can also define `nimbleList` types, but these can't be used in models.)
+
+### Two challenges (sources of confusion) about types:
+
+#### Dynamic vs. static typing
+
+- R uses dynamic typing.  The type of `x` can be changed by re-assignment. Everything is just an "R object."
+- C++, and therefore `nimbleFunction` `run` code, uses static typing.  Types are determined by first assignment.
+
+```
+foo <- nimbleFunction(
+  run = function(x = double(1)) {
+    x_positive <- x > 0 # First usage: x_positive becomes logical vector
+    # ... other code
+    x_positive <- x^2   # Problem: x_positive cannot hold doubles
+  }
+)
+```
+
+#### Length-one vectors vs scalars; etc.
+
+- R lacks a true scalar type.  Scalars are simply vectors of length 1.
+- C++ has true scalars, and `nimbleFunction`s use them for efficiency.
+- R sometimes dynamically treats a one-row or one-column matrix as a vector.
+- `nimbleFuntion` code requires explicit dropping of dimensions.
+
+```
+foo <- nimbleFunction(
+  run = function(x = double(0), y = double(1), z = double(2)) {
+     x <- y             # wrong: scalar <- vector
+     x <- y[1]          # right
+     y <- z             # wrong: vector <- matrix
+     y <- z[,1]         # right
+     y <- z %*% y       # wrong: vector <- matrix
+     y <- (z %*% y)[,1] # right
+  }
+)
+```
+
+# What can be implemented in a nimbleFunction?
+
+- Most math, including vectorized math: `x <- A %*% b`
+    - Explicit indexing is not required as it is in model code.
+- Most distributions, including recycling-rule behavior (mix and match scalars/vectors)
+    - e.g., `dnorm(xVector, muScalar, sigmaVector)`
+- integer for loops: `for(i in 1:n)`
+- `if`-`then`-`else`
+- Some linear algebra: `eigen`, `svd`, `solve`, `forwardsolve`, `backsolve`, `inverse`
+- Modified versions of `numeric`, `integer`, `matrix`, `array` to create variables.
+- Modified version of `optim`.
+- Calls to arbitrary R functions via `nimbleRcall`.
+- Calls to arbitrary C/C++/fortran code via `nimbleExternalCall`.
+- Other details not listed here.
+
+
 
 # Call back to R
 
@@ -527,4 +624,271 @@ CdemoModel$calculate()
 ### Control for the `nimbleRcall` will be passed to the R evaluator, which will be slower than compiled C++.
 
 ### See `nimbleExternalCall` to call externally compiled code.
+
+
+# Two-stage evaluation in nimbleFunctions
+
+
+Say we want a nimbleFunction to calculate some nodes and their dependencies.
+
+```{r}
+calcDeps <- nimbleFunction(
+  setup = function(model, nodes) { # setup function gives first stage of evalution
+    calcNodes <- model$getDependencies(nodes)
+  },
+  run = function() {               # run function (or other methods) give second stage of evaluation
+    ans <- model$calculate(calcNodes)
+    return(ans)
+    returnType(double())
+  }
+)
+```
+
+# Using the nimbleFunction
+
+Let's try this on the occupancy example.
+
+```
+
+```{r}
+calcDeps_occ <- calcDeps(occModel2, c('mean.p','alpha1', 'mean.psi', 'beta1'))
+calcDeps_occ$run()   ## second stage: run code
+```
+
+# Some notes
+
+We could compiled `calcDeps_occ`.  Then `run` would become a method of a C++ class.
+
+Notice that:
+
+- `calcDeps_occ` is an R reference class object of a custom-generated class.
+- `model` and `calcNodes` are fields in the class
+
+```{r}
+class(calcDeps_occ) ## We could have used nimbleFunction's name argument to set the class name
+calcDeps_occ$calcNodes[1:20]
+```
+
+# Demonstration of uncompiled browsing/debugging.
+
+
+```{r, eval=FALSE}
+calcDeps <- nimbleFunction(
+  setup = function(model, nodes) {
+    browser()
+    calcNodes <- model$getDependencies(nodes)
+  },
+  run = function() {
+    browser()
+    ans <- model$calculate(calcNodes)
+    return(ans)
+    returnType(double())
+  }
+) ## warning about not being able to compiled with browser() is expected.
+```
+
+Stepping through debugging from `browser()` will not work well in Rmarkdown, so this code is not evaluated.  Run it in your own R session.
+```{r, eval=FALSE}
+calcDeps_occ <- calcDeps(occModel2, c('mean.p','alpha1', 'mean.psi', 'beta1') ## We'll see the setup code followed by internal code.
+calcDeps_occ$run()
+```
+
+# More about nimbleFunctions
+
+- Without setup code, a `nimbleFunction` becomes an R function (uncompiled) and a C++ function (compiled).
+- With setup code, a `nimbleFunction` becomes an R reference class definition (uncompiled) and a C++ class definition (compiled).
+    - `nimbleFunction` returns a generator (aka constructor, aka initializer) of new class objects.
+
+nimbleFunction class definitions (i.e., with setup code):
+
+- `setup` is always executed in R.
+    - Typically one-time, high-level processing such as querying model structure.
+- `run` and other methods can be run uncompiled (in R) or compiled (via C++).
+    - Typically repeated "actual algorithm" calculations such as MCMC sampler updates.
+    - Can operate models.
+- Any objects (e.g. `calcNodes` and `model`) in `setup` can be used in `run`.
+    - Internally, these are automatically set up as class member data.
+    - You do not need to explicitly declare class member data.
+    - Nodes used in model operations are "baked in" (aka partially evaluated) during compilation. 
+        - Node vectors must be created in setup code and used in run code.
+        - They can't be dynamically modified in run code.
+
+
+# Example: using nimbleFunctions for maximization
+
+Suppose we wanted to maximize the likelihood of our occupancy model.
+
+Let's consider how we would optimize the parameters in a model using a nimbleFunction. Basically, we'll just construct an objective function that we can then pass to R's *optim* function to do the actual numerical optimization. (NIMBLE also has an `optim()` that you can use within a nimbleFunction.)
+
+Plan:
+
+ - Setup code determines what needs to be calculated
+ - Run code:
+    - checks for correct parameter input length
+    - puts parameter values into model
+    - calculates the likelihood
+
+# A nimbleFunction for the regression model likelihood
+
+```{r, regr-objective, eval}
+objective <- nimbleFunction(
+    setup = function(model, nodes) {
+        calcNodes <- model$getDependencies(nodes, self = FALSE)
+        elements <- model$expandNodeNames(nodes, returnScalarComponents = TRUE)
+        n <- length(elements)
+    },
+    run = function(par = double(1)) {
+        returnType(double(0))
+        if(length(par) != n)
+           stop("Input length does not match number of parameter elements.")
+        values(model, nodes) <<- par   # assignment into non-local (nf) variables 
+        ans <- model$calculate(calcNodes)  # local assignment
+        return(ans)
+    }
+)
+```
+
+As discussed, this is actually a nimbleFunction *generator* -- we can't run it yet -- we need to create a specialized instance of the nimbleFunction that is tailored for some model, in our case the regression model.
+
+One caveat: we haven't dealt carefully with the constraint that the standard deviation must be positive.
+
+# Specializing the nimbleFunction to the model
+
+```{r, regr-specialized}
+cOccModel2 <- compileNimble(occModel2)   # remember to compile model first
+
+rObjective <- objective(occModel2, c('mean.p','alpha1', 'mean.psi', 'beta1'))
+cObjective <- compileNimble(rObjective, project = occModel2)
+```
+
+Now let's try using it. Any thoughts why the warnings occur?
+
+```{r, regr-optimize}
+set.seed(1)
+system.time(optR <- optim(c(0.5, 0, 0.5, 0), rObjective$run, control = list(fnscale = -1)))
+system.time(optC <- optim(c(0.5, 0, 0.5, 0), cObjective$run, control = list(fnscale = -1)))
+optR
+optC
+```
+
+# Using derivatives of a model
+
+It's not all that helpful in this small example, but one can provide a gradient function to `optim` to potentially speed up the optimization . Let's use NIMBLE's AD capability to do this.
+
+
+```{r, regr-objective-grad, eval}
+objective_with_grad <- nimbleFunction(
+    setup = function(model, nodes) {
+        calcNodes <- model$getDependencies(nodes, self = FALSE)
+        elements <- model$expandNodeNames(nodes, returnScalarComponents = TRUE)
+        n <- length(elements)
+        
+        # Set up the additional arguments for nimDerivs when the function
+        #   called includes model$calculate
+        derivsInfo <- makeModelDerivsInfo(model, nodes, calcNodes)
+        updateNodes <- derivsInfo$updateNodes
+        constantNodes <- derivsInfo$constantNodes
+    },
+    methods = list(
+        fun = function(par = double(1)) {
+             returnType(double(0))
+             if(length(par) != n)
+                stop("Input length does not match number of parameter elements.")
+             values(model, nodes) <<- par   # assignment into non-local (nf) variables
+             ans <- model$calculate(calcNodes)  # local assignment
+             return(ans)
+        },
+        grad = function(par = double(1)) {
+             returnType(double(1))
+             d <- nimDerivs(fun(par), wrt = 1:length(par), order = 1,
+                 model = model, updateNodes = updateNodes, constantNodes = constantNodes)
+             result <- d$jacobian[1, ]
+             return(result)
+        }
+    ), buildDerivs = 'fun'
+)
+```
+
+
+```{r, regr-specialized-grad}
+rObjective <- objective_with_grad(occModel2, c('mean.p','alpha1', 'mean.psi', 'beta1'))
+cObjective <- compileNimble(rObjective, project = occModel2)
+```
+
+Now let's try using it. We need to use a derivative-based optimization algorithm such as the BFGS (Newton-like) method rather than a derivative-free method like Nelder-Mead.
+
+```{r, regr-optimize-grad}
+set.seed(1)
+origWarn <- options()$warn
+options(warn = -1)   ## turn off the warnings to keep the output cleaner
+system.time(optR <- optim(c(.5, 0, .5, 0), rObjective$fun, gr = rObjective$grad,
+                 method = "BFGS", control = list(fnscale = -1)))
+options(warn = origWarn)
+system.time(optC <- optim(c(.5, 0, .5, 0), cObjective$fun, gr = cObjective$grad,
+                 method = "BFGS", control = list(fnscale = -1)))
+optR
+optC
+```
+
+So the speed is not any better than without using the gradient, but notice that fewer function evaluations occurred.
+
+Again, we'd want to deal with the constraint on `sigma`. NIMBLE's AD system provides a convenient way to automatically do transformations to unconstrained spaces.
+
+
+
+
+# A basic Random-Walk Metropolis-Hastings sampler
+
+Let's start to see how nimbleFunctions can be used for algorithms in general. In particular NIMBLE's overall MCMC algorithm is a nimbleFunction that itself calls individual samplers, which are also nimbleFunctions (that need to follow a particular structure).
+
+Here's an example.
+
+```{r}
+ourMH <- nimbleFunction(
+  name = 'ourMH',                              # Convenient for class name of R reference class and generated C++ class
+  contains = sampler_BASE,                     # There is a simple class inheritance system.
+  setup = function(model, mvSaved, target, control) {                 # REQUIRED setup arguments
+    scale <- if(!is.null(control$scale)) control$scale else 1         # Typical extraction of control choices
+    calcNodes <- model$getDependencies(target)                        # Typical query of model structure
+  },                                                                  # setup can't return anything
+  run = function() {
+    currentValue <- model[[target]]                                   # extract current value
+    currentLogProb <- model$getLogProb(calcNodes)                     # get log "denominator" from cached values
+    proposalValue <- rnorm(1, mean = currentValue, sd = scale)        # generate proposal value
+    model[[target]] <<- proposalValue                                 # put proposal value in model
+    proposalLogProb <- model$calculate(calcNodes)                     # calculate log "numerator" 
+    logAcceptanceRatio <- proposalLogProb - currentLogProb            # log acceptance ratio
+    # Alternative:
+    # logAcceptanceRatio <- model$calculateDiff(calcNodes)
+    accept <- decide(logAcceptanceRatio)                                          # utility function to generate accept/reject decision
+    if(accept)                                                        # accept: synchronize model -> mvSaved
+      copy(from = model, to = mvSaved, row = 1, nodes = calcNodes, logProb = TRUE)
+    else                                                              # reject: synchronize mvSaved -> model
+      copy(from = mvSaved, to = model, row = 1, nodes = calcNodes, logProb = TRUE)
+  },
+  methods = list(                              # required method for sampler_BASE base class
+    reset = function() {}
+  )
+)
+```
+
+# Rules for each sampler
+
+### setup function
+  
+- The four arguments, named exactly as shown, are required.  This allows `buildMCMC` to create any sampler correctly.
+
+### run function
+
+- The `mvSaved` ("modelValues saved") has a saved copy of all model variables and log probabilities
+- Upon entry, `run()` can assume:
+    - the model is fully calculated (so `getLogProb` and `calculateDiff` make sense).
+    - `mvSaved` and the model are synchronized (have the same values).
+- Upon exit, `run()` must ensure those conditions are met.
+    - That way the next sampler can operator correctly.
+- Between entry and exit, `run()` can manipulate the model in any way necessary.
+
+### reset function
+
+- To match the `sampler_BASE` definition, all samplers must have a `reset()` function.
 
