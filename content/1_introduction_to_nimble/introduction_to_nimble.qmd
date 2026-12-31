@@ -25,7 +25,8 @@ slides > slide {
 }
 </style>
 
-```{r setup, include=FALSE}
+```{r, setup}
+#| include: false
 knitr::opts_chunk$set(echo = TRUE, cache = TRUE)
 library(nimble)
 library(coda)
@@ -34,35 +35,27 @@ library(coda)
 # What Is NIMBLE?
 
 - A framework for hierarchical statistical models and methods.
-- An extension of the BUGS/JAGS language for:
-
-    - writing new functions and distributions using **nimbleFunctions**
-    - named alternative parameterizations (e.g. sd vs precision for `dnorm`).
-    - Additional R-like coding, including vectorized declarations.
-    
+- A nearly drop-in alternative to WinBUGS, OpenBUGS and JAGS.
+- An extension of the BUGS/JAGS language for writing new functions and distributions.
 - A configurable system for MCMC.
-- A model-generic programming system to write new analysis methods using (two-stage) nimbleFunctions.
-- A growing library of other methods.
-- A growing package ecosystem of other methods.
-- **N**umerical **I**nference for statistical **M**odels using **B**ayesian and **L**ikelihood **E**stimation.
-
-# The WinBUGS/OpenBUGS/JAGS language has made a huge impact on applied Bayesian statistics.
-
-![](img/BUGS_Books.png)
+- A library of methods for MCMC, Sequential Monte Carlo, Laplace, and various other methods.
+- A model-generic programming system to write new analysis methods.
+- "NIMBLE" = Numerical Inference for statistical Models using Bayesian and Likelihood Estimation.
 
 # Methods in NIMBLE beyond basic MCMC:
 
-- Hamiltonian Monte Carlo (MCMC) (package *nimbleHMC*).
-- Sequential Monte Carlo (aka particle filtering) and Particle MCMC (package *nimbleSMC*).
-- Laplace approximation and adaptive Gauss-Hermite quadrature (for maximum likelihood, included in *nimble* for now, to be moved to new package `nimbleQuad` soon).
-    - Coming soon: methods related to Integrated Nested Laplace Approximation (INLA).
-- Monte Carlo Expectation Maximization (MCEM, for maximum liklihood) (included in *nimble*).
-- Reversible Jump MCMC (RJMCMC) for variable selection (included in *nimble*).
-- Marginal distributions for ecological models (capture-recapture, occupancy, dynamic occupancy, N-mixture, Hidden Markov models) (package *nimbleEcology*).
-- Functions and distributions for spatial capture-recapture (package *nimbleSCR*).
-- Conditional autoregressive (CAR) spatial models (included in *nimble*).
-- Bayesian non-parametric (BNP) distributions (included in *nimble*).
-- Non-stationary Gaussian processes (package *NSGP*).
+- Hamiltonian Monte Carlo (MCMC) (package `nimbleHMC`).
+- Sequential Monte Carlo (aka particle filtering) and Particle MCMC (package `nimbleSMC`).
+- Algorithms related to Laplace approximation (package `nimbleQuad`):
+  - approximate MLEs via Laplace and adaptive Gauss-Hermite quadrature 
+  - INLA-like nested approximation
+- Monte Carlo Expectation Maximization (MCEM, for maximum liklihood) (included in `nimble`).
+- Reversible Jump MCMC (RJMCMC) for variable selection (included in `nimble`).
+- Marginal distributions for ecological models (capture-recapture, occupancy, dynamic occupancy, N-mixture, Hidden Markov models) (package `nimbleEcology`).
+- Functions and distributions for spatial capture-recapture (package `nimbleSCR`).
+- Conditional autoregressive (CAR) spatial models (included in `nimble`).
+- Bayesian non-parametric (BNP) distributions (included in `nimble`).
+- Non-stationary Gaussian processes (package `NSGP`).
 
 # Assumptions for this workshop
 
@@ -98,15 +91,14 @@ library(coda)
         - `vegHt` = Vegetation height: logistic effect on occupancy probability
         - `wind` = Wind speed: logistic effect on detection probability
 
-# Occupancy example: Load the package
-```{r}
-library(nimble)
-```
 
 # Occupancy example: Write the model code **in R**
+
 - Slightly modified from AHM.
 - Derived quantities are removed.
-```{r echo = TRUE}
+```{r}
+library(nimble)
+
 Section10p4_code <- nimbleCode({
   # Priors
   mean.p ~ dunif(0, 1)         # Detection intercept on prob. scale
@@ -134,7 +126,9 @@ Section10p4_code <- nimbleCode({
 ```
 
 # Occupancy example: Simulate data
+
 (This code is modified from AHM.  It is here for completeness.)
+
 ```{r}
 DO_PLOT <- TRUE # Comment-out this line if you don't want the plots
 if(!exists("DO_PLOT"))
@@ -214,7 +208,7 @@ occupancy_inits <- function(){
 }
 ```
 
-# Occupancy example: One step to results with `nimbleMCMC`
+# Occupancy example: One step MCMC via `nimbleMCMC`
 
 Start from:
 
@@ -222,7 +216,7 @@ Start from:
 - constants + data
 - inits
 
-```{r nimbleMCMC}
+```{r, nimbleMCMC}
 results <- nimbleMCMC(Section10p4_code,
                        constants = occupancy_data,
                        inits = occupancy_inits,
@@ -235,14 +229,15 @@ summary(results$samples) ## from coda
 results$WAIC
 ```
 
-# Occupancy example: Look at results:
+# Occupancy example: Results
 
 
 There are many packages for summarizing and plotting MCMC samples.  NIMBLE does not try to re-invent these wheels.
 
 1. `mcmcplots`
 
-```{r eval = FALSE}
+```{r}
+#| eval: false
 library(coda)
 {
   pdf("occupancy_samples_mcmcplot.pdf")
@@ -251,7 +246,8 @@ library(coda)
 }
 ```
 
-```{r echo=FALSE}
+```{r}
+#| echo: false
 library(coda)
 {
   pdf("orig_occupancy_samples_mcmcplot.pdf")
@@ -264,10 +260,15 @@ Results that comes with these slides are [here](orig_occupancy_samples_mcmcplot.
 
 Results if you generated your own will be [here](occupancy_samples_mcmcplot.pdf).
 
-# Basic nimble workflow
+# nimble MCMC workflows
+
+### Basic
 
 ![](img/nimble_basics.png)
 
+### Detailed
+
+[Details are given here](./NIMBLE_workflow.html) (also available as [pdf](./NIMBLE_workflow.pdf))
 
 
 # Some key points about NIMBLE's model language
@@ -279,16 +280,13 @@ Results if you generated your own will be [here](occupancy_samples_mcmcplot.pdf)
 - Alternative parameterizations and named parameters (like R).
 - nimble might insert *lifted* nodes into your model.
 - Definition-time if-then-else (multiple model variants from the same code).
-- User-defined functions and distributions.
-- Centered vs uncentered random effects.
-- Factors: Nested indexing vs model matrix (with dummy variables).
 - Vectorized math and linear algebra
-- Future feature: model macros.
+- Initial values
 
 # Nodes and variables
 
 
-```{r eval = TRUE}
+```{r}
 code <- nimbleCode({
   mu ~ dnorm(0, sd = 100)
   sigma ~ dhalfflat()
@@ -323,7 +321,7 @@ Relationships can be declared in any order.
 
 The following two pieces of model code are **equivalent**:
 
-```{r eval = FALSE}
+```{r}
 code <- nimbleCode({
   # Code snippet only
   mu ~ dnorm(0, sd = 100)
@@ -333,7 +331,8 @@ code <- nimbleCode({
   }
 ```
 
-```{r eval = FALSE}
+```{r}
+#| eval: false
 nimbleCode({
   # Code snippet only:
   for(i in 1:10) {
@@ -362,7 +361,7 @@ nimbleCode({
 ### Providing data and constants together.
 
 - Data and constants can be provided together **as `constants`**.
-- It would be slightly easier for BUGS/JAGS users to call this "data", but that would blur the concepts.
+- It would be consistent with BUGS/JAGS users to call these "data", but that would blur the concepts.
 - NIMBLE will usually disambiguate data and constants when they are provided together as `constants`.
 
 ### What are covariates and other non-parameters/non-observations?
@@ -396,7 +395,7 @@ These are called *lifted nodes*.
 
 You give NIMBLE this:
 
-```{r, eval=TRUE}
+```{r} eval=TRUE}
 code <- nimbleCode({
   tau <- 1e-6
   x ~ dnorm(0, tau)
@@ -442,7 +441,40 @@ nimbleCode({
 
 - `lifted_a_plus_b_times_x_oBi_cB_L2[i]` is a *lifted* node.
 
+
+# Always use graph structure in model-generic programming
+
+You may not know where there are lifted nodes.
+
+Always determine what to `calculate` or `simulate` from `getDependencies` or other such tools.
+
+```{r}
+nimbleCode({  
+  mu ~ dnorm(0, var = sigma2)
+})
+m <- nimbleModel(code, inits = list(sigma = 1))
+m$simulate('mu')
+m$mu
+m$sigma2 <- 100000
+m$simulate('mu')   # BAD
+m$mu
+deps <- m$getDependencies('sigma2')
+m$simulate(deps)   # GOOD
+m$mu
+```
+
+
+
+
 # A model is an object you can explore
+
+You can:
+
+ - Get or set parameter or data values.
+ - Determine graph relationships.
+ - Calculate log probabilities.
+ - Simulate (draw) from distributions.
+ - More.
 
 ```{r}
 # Build occupancy model
@@ -457,7 +489,11 @@ occ_model$mean.psi
 occ_model$mean.psi <- 0.5
 occ_model$calculate()
 occ_model$getDependencies("p[1, 1]") # What depends on p[1, 1]
+occ_model$getNodeNames(dataOnly = TRUE)
+occ_model$getNodeNames(topOnly = TRUE)
 ```
+
+
 
 # Definition-time if-then-else (multiple model variants from the same code).
 
@@ -475,53 +511,9 @@ if(version1) {
 
 `version1` will be evaluated **when the model is built** and only the corresponding line of code will be used in the model.
 
-# Common issue: how to use factors (categories)?
+:::
+WARNING: there are no other valid uses of `if` statements in a nimble model (i.e., no run-time use)
 
-
-Say we need a different intercept for each `group`.
-
-### Option 1: nested indexing
-
-- `predicted[i] <- intercept[group[i] ] + slope*x[i]`
-
-### Option 2: model matrix or inner product
-
-- `predicted_y[1:N] <- (X[1:N, 1:2] %*% beta[1:2])[,1]`
-
-or
-
-- `predicted_y[i] <- inprod(X[i, 1:2], beta[1:2])`
-
-# Common issue: Centered or uncentered random-effects
-
-
-Say `group` effects should be random effects.
-
-### Option 1: Centered
-
-```{r eval=FALSE}
-# only showing relevant part of model code
-intercept ~ dnorm(0, sd = 100)
-for(i in 1:k)
-  group_effect[i] ~ dnorm(0, sd = sigma_beta)
-for(i in 1:N) {
-  predicted_y[i] <- intercept + group_effect[group[i] ] + slope*x[i]
-```
-
-### Option 2: Uncentered
-
-```{r eval=FALSE}
-# only showing relevant part of model code
-intercept ~ dnorm(0, sd = 100)
-for(i in 1:k)
-  group_effect[i] ~ dnorm(intercept, sd = sigma_beta)
-for(i in 1:N) {
-  predicted_y[i] <- group_effect[group[i] ] + slope*x[i]
-```
-
-- These can result in different MCMC mixing. Which version is better depends on the model and the data.
-
-(Advanced: nimble's "`noncentered`" sampler can automatically use both for sampling purposes, but it is still fundamental to know of both ways to write random effects.)
 
 # Vectorized math and linear algebra
 
@@ -544,6 +536,18 @@ predicted_y[1:n] <- intercept + slope*x[1:n]
 - The first one is better if individual `predicted_y[i]` come from different parameters (e.g. factor effects), i.e. have different "parent nodes".
 - The second one is better if all `predicted_y[i]` come from the same paraemters, i.e. have the same "parent nodes" and thus will always be calculated together anyway.
 
+# Initial values 
+
+A common cause of user problems is bad or incomplete initial values for an MCMC.
+
+NIMBLE will simulate initial values from the prior distribution but this can cause problems in various situations:
+
+ - with vague priors, one can get very bad initial values
+    - in particular, can get probabilities of 0 or 1, which may not be valid in a given model
+ - with constraints, simulated values may not satisfy a constraint
+ - with truncation, there may be numerical problems if far out in the tail of a distribution
+ - missing or invalid initial values can cascade through the model to produce missing or invalid dependent nodes or log probabilities
+
 # Additional Resources
 
 
@@ -554,3 +558,21 @@ predicted_y[1:n] <- intercept + slope*x[1:n]
 [NIMBLE cheat sheet](https://r-nimble.org/NimbleCheatSheet.pdf)
 
 [Converting from JAGS to NIMBLE](https://r-nimble.org/blog/quick-guide-for-converting-from-jags-or-bugs-to-nimble.html)
+
+
+# Exercises
+
+1. Please run through the code from this module and use the commands discussed to understand the nodes and dependency structure of the deer E. cervi example.
+
+2. Write code to fix the parameters of the occupancy example and given those fixed values, generate new observations, as would be needed for a simulation study. Use model-generic tools to determine dependencies of the parameters and simulate them rather than using hard-coded names for the probabilities and data:
+
+```{r, eval=FALSE}
+model$mean.p <- ??
+model$mean.psi <- ??
+# etc.
+# explore the arguments for `getDependencies` and `simulate`
+deps <- model$getDependencies('???')
+model$simulate(???)
+```
+
+3. Extend the model to include grouping, with group-specific intercepts as random effects.  

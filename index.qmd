@@ -13,13 +13,13 @@ format:
 Time: 9 am - 5 pm 
 
 
-1. (9:00 am - 9:45 am) Introduction to NIMBLE: Basic concepts and workflows
-2. (9:55 am - 10:55 am) Programming in and extending NIMBLE
-3. (11:05 am - 12:30 pm) Ecological models (including nimbleEcology and nimbleSCR)
-4. (12:30 pm - 1:30 pm) Lunch 
-5. (1:30 pm - 3:00 pm) Improving MCMC (including nimbleHMC)
-6. (3:10 pm - 4:05 pm) Laplace and nested approximation (including nimbleQuad)
-7. (4:15 pm - 5:00 pm) NIMBLE version 2 and writing packages with NIMBLE
+- (9:00 am - 9:45 am) Introduction to NIMBLE: Basic concepts and workflows
+- (9:55 am - 10:55 am) Programming in and extending NIMBLE
+- (11:05 am - 12:30 pm) Ecological models (including nimbleEcology and nimbleSCR)
+- (12:30 pm - 1:30 pm) Lunch 
+- (1:30 pm - 3:00 pm) Improving MCMC (including nimbleHMC)
+- (3:10 pm - 4:05 pm) Laplace and nested approximation (including nimbleQuad)
+- (4:15 pm - 5:00 pm) NIMBLE version 2 and writing packages with NIMBLE
 
 
 # Workshop preparation
