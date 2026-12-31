@@ -492,8 +492,10 @@ dist_model_alt$calculate()
 dist_model_alt$dist2
 ```
 
-::: {.callout-tip title="Take care when vectorizing"}
+:::{.callout-tip title="Take care when vectorizing"}
+
 Vectorize calculations only when they will always be calculated together during MCMC anyway.  Calculations that stem from the same stochastic node(s) being updated by an MCMC sampler will always be calculated together.  Do not vectorize nodes that stem from different stochastic nodes (unless those are block-sampled).
+
 :::
 
 # Move calculations into or out of model
@@ -622,8 +624,6 @@ calcDeps <- nimbleFunction(
 # Using the nimbleFunction
 
 Let's try this on the occupancy example.
-
-```
 
 ```{r}
 calcDeps_occ <- calcDeps(occModel2, c('mean.p','alpha1', 'mean.psi', 'beta1'))
