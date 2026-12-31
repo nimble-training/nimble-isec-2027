@@ -1,11 +1,19 @@
 ---
 title: "Extending NIMBLE: Writing new functions and distributions to use in models"
-subtitle: "NIMBLE workshop, CEFE/CNRS, Montpellier, France"
+subtitle: "NIMBLE 2027 ISEC workshop"
 author: "NIMBLE Development Team"
-date: "November 2025"
+date: "January 2027"
 output:
   slidy_presentation: default
   beamer_presentation: default
+format:
+  html:
+    theme: cosmo
+    toc: true
+    code-copy: true
+    code-block-background: true
+    code-fold: show
+    code-tools: true
 ---
 
 <style>
@@ -54,8 +62,7 @@ nimbleCode({
 * An argument is the detection probability vector `p[i, 1:J]`.
 * There will be no latent occupancy states (`z[i]`).
 
-Set up occupancy example again
-=====
+# Set up occupancy example again
 
 ```{r}
 Section10p4_code <- nimbleCode({
@@ -170,8 +177,7 @@ occupancy_inits <- function(){
 * *Compile* and test `dOcc` in a **compiled model** (in C++).
 * *Compile* and test `dOcc` in a **compiled MCMC** (in C++).
 
-How we can write `dOcc` in R
-=====
+# How we can write `dOcc` in R
 
 Prob(Detection history) = Prob(Detection history | Occupied) Prob(Occupied) + Prob(Detection history | Unoccupied) Prob(Unoccupied)
 

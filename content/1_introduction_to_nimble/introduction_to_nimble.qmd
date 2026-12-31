@@ -1,11 +1,21 @@
 ---
 title: "Introduction to NIMBLE"
-subtitle: "NIMBLE workshop, CEFE/CNRS, Montpellier, France"
+subtitle: "NIMBLE 2027 ISEC workshop"
 author: "NIMBLE Development Team"
-date: "November 2025"
+date: "January 2027"
 output:
   slidy_presentation: default
   beamer_presentation: default
+format:
+  html:
+    theme: cosmo
+    toc: true
+    code-copy: true
+    code-block-background: true
+    code-fold: show
+    code-tools: true
+execute:
+  freeze: auto
 ---
 
 <style>
@@ -54,8 +64,7 @@ library(coda)
 - Bayesian non-parametric (BNP) distributions (included in *nimble*).
 - Non-stationary Gaussian processes (package *NSGP*).
 
-Assumptions for this workshop
-=====
+# Assumptions for this workshop
 
 - You are familiar with the BUGS/JAGS model language (but we'll introduce it a bit).
 - You are familiar with concepts of:
@@ -71,7 +80,7 @@ Assumptions for this workshop
     - N-mixture (abundance)
     - spatial capture-recapture
 
-- The emphasis of this workshop is on the `nimble` software itself, and also `nimbleEcology` and `nimbleHMC`.
+- The emphasis of this workshop is on the `nimble` software itself, and also `nimbleEcology`, `nimbleHMC`, `nimbleQuad`, and `nimbleSCR`.
 
 # First example: An occupancy model
 
@@ -205,8 +214,8 @@ occupancy_inits <- function(){
 }
 ```
 
-Occupancy example: One step to results with `nimbleMCMC`
-=====
+# Occupancy example: One step to results with `nimbleMCMC`
+
 Start from:
 
 - code
@@ -226,8 +235,8 @@ summary(results$samples) ## from coda
 results$WAIC
 ```
 
-Occupancy example: Look at results:
-=====
+# Occupancy example: Look at results:
+
 
 There are many packages for summarizing and plotting MCMC samples.  NIMBLE does not try to re-invent these wheels.
 
@@ -255,14 +264,14 @@ Results that comes with these slides are [here](orig_occupancy_samples_mcmcplot.
 
 Results if you generated your own will be [here](occupancy_samples_mcmcplot.pdf).
 
-Basic nimble workflow
-=====
+# Basic nimble workflow
+
 ![](img/nimble_basics.png)
 
 
 
-Some key points about NIMBLE's model language
-=====
+# Some key points about NIMBLE's model language
+
 
 - *Nodes* and *variables*.
 - Order does not matter (it is a *declarative* language).
@@ -276,8 +285,8 @@ Some key points about NIMBLE's model language
 - Vectorized math and linear algebra
 - Future feature: model macros.
 
-Nodes and variables
-=====
+# Nodes and variables
+
 
 ```{r eval = TRUE}
 code <- nimbleCode({
@@ -303,8 +312,8 @@ model$getNodeNames()
 - `x[1]` ... `x[10]` and `y[1:5, 1]`... `y[1:5, 8]` are **nodes**.
 - `x[1:4]` and `y[1,1]` (e.g.) are **not nodes**.
 
-Order does not matter in model code
-=====
+# Order does not matter in model code
+
 
 Each line of code **declares** relationships among nodes.
 
@@ -335,8 +344,8 @@ nimbleCode({
 ```
 
 
-What are constants? What are data?
-=====
+# What are constants? What are data?
+
 
 ### Constants are values needed to define model relationships
 
@@ -363,8 +372,8 @@ What are constants? What are data?
 - Covariates/predictors can be provided via `data` or `inits` if you want to change them.
     - NIMBLE will not treat them as 'data nodes'.
 
-Alternative parameterizations and named parameters for distributions
-=====
+# Alternative parameterizations and named parameters for distributions
+
 
 - Alternative parameterizations and named parameters are supported. E.g.
 
@@ -378,8 +387,8 @@ Alternative parameterizations and named parameters for distributions
 
 - In BUGS and JAGS, only "`dnorm(mu, tau)`" is supported, where `tau` is precision.
 
-NIMBLE might insert nodes into your model!
-=====
+# NIMBLE might insert nodes into your model!
+
 
 These are called *lifted nodes*.
 
@@ -433,8 +442,8 @@ nimbleCode({
 
 - `lifted_a_plus_b_times_x_oBi_cB_L2[i]` is a *lifted* node.
 
-A model is an object you can explore
-=====
+# A model is an object you can explore
+
 ```{r}
 # Build occupancy model
 occ_model <- nimbleModel(Section10p4_code,
@@ -450,8 +459,8 @@ occ_model$calculate()
 occ_model$getDependencies("p[1, 1]") # What depends on p[1, 1]
 ```
 
-Definition-time if-then-else (multiple model variants from the same code).
-=====
+# Definition-time if-then-else (multiple model variants from the same code).
+
 
 In model code you can do
 
@@ -466,30 +475,8 @@ if(version1) {
 
 `version1` will be evaluated **when the model is built** and only the corresponding line of code will be used in the model.
 
-New feature: model macros.
-=====
+# Common issue: how to use factors (categories)?
 
-See NIMBLE User Manual (r-nimble.org) and package `nimbleMacros`.
-
-You can now include R-like model notation for LMs, GLMs, LMMs, and GLMMs.
-
-```{r eval=FALSE}
-code <- nimbleCode({
-  LM(weight ~ Time + (1|Chick))
-})
-```
-
-The `LM` macro will expand this into multiple lines of model code:
-
-- Linear relationship for `weight[i]`
-- Fixed effect of `Time[i]`
-- Normal random effect of `Chick` (factor)
-- new parameters will be introduced
-- priors on parameters can be customized
-
-
-Common issue: how to use factors (categories)?
-=====
 
 Say we need a different intercept for each `group`.
 
@@ -505,8 +492,8 @@ or
 
 - `predicted_y[i] <- inprod(X[i, 1:2], beta[1:2])`
 
-Common issue: Centered or uncentered random-effects
-=====
+# Common issue: Centered or uncentered random-effects
+
 
 Say `group` effects should be random effects.
 
@@ -536,8 +523,8 @@ for(i in 1:N) {
 
 (Advanced: nimble's "`noncentered`" sampler can automatically use both for sampling purposes, but it is still fundamental to know of both ways to write random effects.)
 
-Vectorized math and linear algebra
-=====
+# Vectorized math and linear algebra
+
 
 Generally, more math is supported than in JAGS.
 
@@ -557,8 +544,8 @@ predicted_y[1:n] <- intercept + slope*x[1:n]
 - The first one is better if individual `predicted_y[i]` come from different parameters (e.g. factor effects), i.e. have different "parent nodes".
 - The second one is better if all `predicted_y[i]` come from the same paraemters, i.e. have the same "parent nodes" and thus will always be calculated together anyway.
 
-Additional Resources
-=====
+# Additional Resources
+
 
 [NIMBLE web site](https://r-nimble.org/)
 

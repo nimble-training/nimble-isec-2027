@@ -69,8 +69,8 @@ options(width = 120)
 
 <a href="https://chi-feng.github.io/mcmc-demo/app.html" target="_blank" style="color: blue">Animated HMC Demo</a>
 
-MCMC efficiency: mixing and computation time are both important
-=====
+# MCMC efficiency: mixing and computation time are both important
+
 
 Mixing refers to how well the MCMC explores the posterior (the "target distribution")
 
@@ -168,8 +168,8 @@ The multitude of these "convenience" functions make them sound more complicated 
 
 ![](img/HMC_convenience_functions.002.png) 
 
-What we will do
-=====
+# What we will do
+
 
 1. Revisit the AHM simulated occupancy example.
 2. Learn how to customize the MCMC (sampler) configuration
@@ -178,12 +178,12 @@ What we will do
 5. Learn how to assign the NUTS samplers from `nimbleHMC`.
 6. Look at some comparison results.
 
-More details on nimble workflows
-=====
+# More details on nimble workflows
+
 ![](img/NIMBLE_workflow.png)
 
-Back to occupancy example
-=====
+# Back to occupancy example
+
 
 * AHM = <a href="https://www.mbr-pwrc.usgs.gov/pubanalysis/keryroylebook/" target="_blank" style="color: blue">Applied Hierarchical Modeling in Ecology, Vol. I</a> by Marc Kéry and J. Andrew Royle, 2015, Elsevier.
 * Most AHM examples have been converted to NIMBLE: <a href="https://github.com/nimble-dev/AHMnimble" target="_blank" style="color: blue">https://github.com/nimble-dev/AHMnimble</a>
@@ -202,8 +202,8 @@ Back to occupancy example
 
 
 
-(Repeat AHM example setup if necessary)
-=====
+# (Repeat AHM example setup if necessary)
+
 
 ```{r}
 library(nimble)
@@ -309,8 +309,8 @@ occupancy_inits <- function(){
 }
 ```
 
-Customize the samplers
-=====
+# Customize the samplers
+
 When we go through the setup steps manually, we can modify the sampler choices.
 
 ```{r}
@@ -325,16 +325,16 @@ occ_model <- nimbleModel(Section10p4_code,
                          inits = occupancy_inits())
 ```
 
-Customize the samplers
-=====
+# Customize the samplers
+
 ```{r}
 # Build the MCMC configuration
 occ_MCMCconf <- configureMCMC(occ_model)
 # look at the samplers
 occ_MCMCconf$printSamplers()
 ```
-Customize the samplers
-=====
+# Customize the samplers
+
 ```{r, R.options = list(width = 120)}
 # Change the random walk samplers to slice samplers
 paramNodes <- occ_model$getNodeNames(topOnly = TRUE)
@@ -349,8 +349,8 @@ for(node in paramNodes) {
 
 occ_MCMCconf$printSamplers()
 ```
-Customize the samplers
-=====
+# Customize the samplers
+
 ```{r}
 # Build the MCMC, compile and run
 occ_MCMC <- buildMCMC(occ_MCMCconf)
@@ -360,8 +360,8 @@ Cocc_MCMC <- compileNimble(occ_MCMC, project=Cocc_model)
 samples <- runMCMC(Cocc_MCMC, niter = 10000, nburnin=1000)
 summary(samples)
 ```
-Using `nimbleHMC`
-=====
+# Using `nimbleHMC`
+
 
 - The NUTS samplers in `nimbleHMC` are just like any other nimble samplers.
 - NIMBLE (uniquely?) can combine HMC with other samplers.
@@ -381,8 +381,8 @@ occ_MCMCconf$addSampler(target=paramNodes, type="NUTS")
 occ_MCMCconf$printSamplers()
 ```
 
-Run HMC
-=====
+# Run HMC
+
 ```{r}
 occ_MCMC <- buildMCMC(occ_MCMCconf)
 Cocc_model <- compileNimble(occ_model)
@@ -390,8 +390,8 @@ Cocc_MCMC <- compileNimble(occ_MCMC, project=Cocc_model) # much longer due to AD
 HMCsamples <- runMCMC(Cocc_MCMC, niter=2000, nburnin=1000) # burn-in ("warmup") is typically half of niter (default)
 summary(HMCsamples)
 ```
-Run some comparisons with `compareMCMCs`
-=====
+# Run some comparisons with `compareMCMCs`
+
 Package `compareMCMCs` provides tools for timing, running multiple methods, and generating comparison metrics and figures.
 
 It uses `nimble` natively but also supports Stan and provides hooks to run other MCMC engines.
@@ -405,8 +405,8 @@ Let's compare (for the 4 parameters):
 - NUTS
 - Barker block sampler
 
-Run some comparisons with `compareMCMCs`
-=====
+# Run some comparisons with `compareMCMCs`
+
 Make a function to return each configuration.
 ```{r}
 confSlice <- function(model) {
@@ -433,8 +433,8 @@ confBarker <- function(model) {
 }
 ```
 
-Run some comparisons with `compareMCMCs`
-=====
+# Run some comparisons with `compareMCMCs`
+
 ```{r}
 occ_model <- nimbleModel(Section10p4_code,
                          constants = occupancy_constants,
@@ -457,8 +457,8 @@ comparisons2 <- compareMCMCs(
 )
 ```
 
-Run some comparisons with `compareMCMCs`
-=====
+# Run some comparisons with `compareMCMCs`
+
 ```{r echo=FALSE}
 comparisons <- c(comparisons1, comparisons2)
 
@@ -475,8 +475,8 @@ Comparison results that come with these slides are <a href="MCMC_comparisons_occ
 
 Comparison results if you ran the code yourself are <a href="MCMC_comparisons_occ/model.html" target="_blank" style="color: blue">here</a>
 
-Comparisons for marginalized version using `dOcc_v`
-=====
+# Comparisons for marginalized version using `dOcc_v`
+
 Make marginalized version using `dOcc_v` from `nimbleEcology`
 ```{r}
 library(nimbleEcology)
@@ -506,8 +506,8 @@ Section10p4_code_dOcc <- nimbleCode({
 ```
 
 
-Comparisons for marginalized version using `dOcc_v`
-=====
+# Comparisons for marginalized version using `dOcc_v`
+
 Build the model
 ```{r}
 # Separate constants from data for better workflow.
@@ -521,8 +521,8 @@ occ_model_dOcc <- nimbleModel(Section10p4_code_dOcc,
                          buildDerivs=TRUE)
 ```
 
-Comparisons for marginalized version using `dOcc_v`
-=====
+# Comparisons for marginalized version using `dOcc_v`
+
 ```{r}
 library(compareMCMCs)
 
@@ -543,8 +543,8 @@ comparisons2_dOcc <- compareMCMCs(
 comparisons_dOcc <- c(comparisons1_dOcc, comparisons2_dOcc)
 ```
 
-Comparisons for marginalized version using `dOcc_v`
-=====
+# Comparisons for marginalized version using `dOcc_v`
+
 ```{r echo=FALSE}
 comparisons_dOcc <- c(comparisons1_dOcc, comparisons2_dOcc)
 
@@ -562,8 +562,8 @@ Comparison results that come with these slides are <a href="MCMC_comparisons_occ
 Comparison results if you ran the code yourself are <a href="MCMC_comparisons_occ_dOcc/model.html" target="_blank" style="color: blue">here</a>
 
 
-Some strategies for improving MCMC
-=====
+# Some strategies for improving MCMC
+
 
  - Customize sampler choices, for example:
     - Try sampling standard deviations on a log scale
@@ -580,8 +580,8 @@ Some strategies for improving MCMC
     - Marginalize to remove parameters (latent states)
  - (Advanced) Write new samplers that take advantage of particular model structures
 
-Centering covariates or random effects
-=====
+# Centering covariates or random effects
+
 
 Centering refers to two issues:
 
@@ -596,8 +596,8 @@ Centering refers to two issues:
     - Theory shows either parameterization can be better, depending on the model and data, but with reasonable amount of data, centered is often better.
     - However, for HMC, uncentered is generally better!
 
-Sampler choices 
-=====
+# Sampler choices 
+
 
 Sampler choices:
 

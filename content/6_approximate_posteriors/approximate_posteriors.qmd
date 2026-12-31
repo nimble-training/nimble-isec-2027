@@ -1,8 +1,11 @@
 ---
-title: "Approximate Posteriors" 
+title: "Approximate MLEs and Posteriors" 
 subtitle: "NIMBLE 2027 ISEC Workshop"
 author: "NIMBLE Development Team"
 date: "January 2027"
+output:
+  slidy_presentation: default
+  beamer_presentation: default
 format:
   html:
     theme: cosmo
