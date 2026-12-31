@@ -27,7 +27,7 @@ slides > slide {
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE,
-                      cache = FALSE,
+                      cache = TRUE,
                       tidy.opts = list(width.cutoff = 60),
                       tidy = TRUE)
 library(nimble)

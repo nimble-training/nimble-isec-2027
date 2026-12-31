@@ -23,7 +23,7 @@ website:
         text: "Module 3: Ecological models"
       - href: content/4_scr/scr.qmd
         text: "Module 4: Spatial capture-recapture"
-      - href: content/5_mcmc/mcmc.qmd
+      - href: content/5_improving_mcmc/improving_mcmc.qmd
         text: "Module 5: MCMC"
       - href: content/6_approximate_posteriors/approximate_posteriors.qmd
         text: "Module 6: Laplace and related approximations"

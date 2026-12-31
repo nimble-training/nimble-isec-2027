@@ -24,7 +24,7 @@ slides > slide {
 </style>
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE) # `cache=TRUE` is causing issues with using compiled code
+knitr::opts_chunk$set(echo = TRUE, cache = TRUE) # `cache=TRUE` might cause issues with using compiled code
 library(nimble)
 recalculate <- TRUE
 ```
